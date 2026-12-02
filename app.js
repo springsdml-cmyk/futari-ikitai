@@ -287,7 +287,7 @@ function renderTop() {
   var c = { want: 0, went: 0, again: 0 };
   S.places.forEach(function (p) { if (c[p.tag] != null) c[p.tag]++; });
   $('#counts').innerHTML = Object.keys(TAGS).map(function (k) {
-    return '<span class="count" aria-label="' + TAGS[k].label + ' ' + c[k] + '件"><i class="dot" style="background:' + TAGS[k].pin + '"></i>' + c[k] + '</span>';
+    return '<span class="count" aria-label="' + TAGS[k].label + ' ' + c[k] + '件"><i class="dot" style="background:' + TAGS[k].pin + '"></i><span class="cico">' + tagIcon(k, 13) + '</span>' + c[k] + '</span>';
   }).join('');
 }
 
@@ -314,7 +314,7 @@ function renderCard() {
   var myOn = p.temp[S.me] >= 1;
   el.innerHTML =
     '<div class="pc-top">' +
-      '<div class="pc-ico" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</div>' +
+      '<div class="pc-ico" data-tag="' + p.tag + '" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</div>' +
       '<div style="min-width:0;flex:1"><h3 class="pc-name">' + esc(p.name) + '</h3>' +
       '<p class="pc-meta">' + esc([p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></div>' +
       (p.mutual ? '<span class="badge-mutual">' + heartSvg(true, 14) + '両想い</span>' : '') +
@@ -399,7 +399,7 @@ function renderList() {
   ul.innerHTML = arr.map(function (p, i) {
     var t = TAGS[p.tag];
     return '<li><button type="button" class="card' + (S.firstListRender ? '' : ' still') + '" style="--i:' + Math.min(i, 8) + '" data-id="' + esc(p.id) + '" data-title="' + esc(p.name) + '">' +
-      '<span class="pc-ico" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</span>' +
+      '<span class="pc-ico" data-tag="' + p.tag + '" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</span>' +
       '<span class="info"><h3>' + esc(p.name) + '</h3><p class="m"><span class="tagchip">' + t.label + '</span>' + esc([p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></span>' +
       (S.near && S.pos ? '<span class="dist">' + fmtDist(p._d) + '</span>' : '') +
       (p.mutual ? '<span aria-label="両想い">' + heartSvg(true, 24) + '</span>' : '') +
@@ -655,17 +655,24 @@ function themeThumb(t) {
   function drop(x, y, fill, heart) {
     return '<g transform="translate(' + (x - 20) + ' ' + (y - 48) + ')">' + pinShape(t.key, fill, heart) + '</g>';
   }
-  var blocks = '';
-  var xs = [0, 100, 210, 300, 390], ys = [0, 90, 190, 290, 400];
-  for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) {
-    var col = (i === 2 && j === 0) || (i === 1 && j === 2) ? P.green : P.landuse;
-    blocks += '<rect x="' + (xs[i] + 6) + '" y="' + (ys[j] + 6) + '" width="' + (xs[i + 1] - xs[i] - 12) + '" height="' + (ys[j + 1] - ys[j] - 12) + '" rx="12" fill="' + col + '"/>';
+  var W = 358, H = 314, blocks = '';
+  var xs = [0, 70, 150, 205, 290, W], ys = [0, 70, 130, 200, 260, H];
+  for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) {
+    var col = (i === 3 && j === 0) || (i === 1 && j === 2) || (i === 0 && j === 3) ? P.green : P.landuse;
+    blocks += '<rect x="' + (xs[i] + 6) + '" y="' + (ys[j] + 6) + '" width="' + (xs[i + 1] - xs[i] - 12) + '" height="' + (ys[j + 1] - ys[j] - 12) + '" rx="10" fill="' + col + '"/>';
   }
-  blocks += '<path d="M-10 330C100 290 220 360 400 300L400 340C220 400 100 330 -10 370Z" fill="' + P.water + '"/>';
-  var map = '<svg class="tt-map" viewBox="0 0 390 424" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="390" height="424" fill="' + P.road + '"/>' + blocks +
-    drop(110, 150, 'var(--pin-want)', true) + drop(250, 110, 'var(--pin-went)', false) + drop(300, 230, 'var(--pin-again)', false) + drop(70, 260, 'var(--pin-went)', false) + '</svg>';
-  var cnt = '<div class="tt-cnt"><span><b style="background:var(--pin-want)"></b>3</span><span><b style="background:var(--pin-went)"></b>2</span><span><b style="background:var(--pin-again)"></b>2</span></div>';
-  return '<span class="tt" data-theme="' + t.key + '"><span class="tt-in">' + map +
+  blocks += '<path d="M-10 240C90 205 200 270 370 215L370 250C200 305 90 240 -10 275Z" fill="' + P.water + '"/>';
+  var mapSvg = '<svg class="tt-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="' + W + '" height="' + H + '" fill="' + P.road + '"/>' + blocks +
+    drop(100, 120, 'var(--pin-want)', true) + drop(230, 80, 'var(--pin-went)', false) + drop(270, 190, 'var(--pin-again)', false) + drop(60, 215, 'var(--pin-went)', false) + '</svg>';
+  var wave = '', clip = '';
+  if (t.key === 'pop') {
+    var wp = wavyPath(W, H, 4, 28);
+    clip = ' style="clip-path:path(\'' + wp + '\')"';
+    wave = '<svg class="wv" width="' + W + '" height="' + H + '" aria-hidden="true"><path d="' + wp + '" fill="none" stroke="#FF6F7D" stroke-width="3.5"/></svg>';
+  }
+  var frame = '<span class="tt-map"' + clip + '>' + mapSvg + '<i class="fx fx1"></i><i class="fx fx2"></i>' + wave + '</span>';
+  var cnt = '<span class="tt-cnt"><span><b style="background:var(--pin-want)"></b>3</span><span><b style="background:var(--pin-went)"></b>2</span><span><b style="background:var(--pin-again)"></b>2</span></span>';
+  return '<span class="tt" data-theme="' + t.key + '"><span class="tt-in">' + frame +
     '<span class="tt-top"><span class="tt-who"><i></i>はるか</span>' + cnt + '</span>' +
     '<span class="tt-card card" data-title="珈琲 まるい">珈琲 まるい<em>両想い</em></span>' +
     '<span class="tt-tabs"><span class="on">マップ</span><span>リスト</span></span></span></span>';

@@ -1,0 +1,2 @@
+/* きせかえ：標準（このファイルだけを直せばこのデザインだけが変わる） */
+html[data-theme=std] #app .card, html[data-theme=std] #app .place-card{--card-bg:#fff}

@@ -1,0 +1,56 @@
+/* きせかえ：ぷにメモ（このファイルだけを直せばこのデザインだけが変わる） */
+[data-theme=puni]{--bg:#EEF0FD;--dot:#CDD3F5;--ink:#3F3A66;--muted:#6A6592;--accent:#FFB3CB;--primary:#8EA2EA;--heart:#FF8FB1;--focus:#3F3A66;
+  --want:#FFD0DF;--went:#D5DEFA;--again:#FFEFB0;--pin-want:#FF8FB1;--pin-went:#8EA2EA;--pin-again:#F5C33B;--tab-on:#FFB3CB;--tab-off-bg:#fff;--tab-off-line:var(--ink);
+  --bgimg:linear-gradient(var(--dot) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--dot) 1.5px,transparent 1.5px);--bgsize:20px 20px}
+[data-theme=puni]{--r:8px}
+html[data-theme=puni] #app .card, html[data-theme=puni] #app .place-card{--card-bg:#FFFBE0;box-shadow:3px 3px 0 var(--ink)}
+html[data-theme=puni] #app .cards li:nth-child(even) .card{--card-bg:#fff}
+html[data-theme=puni] #app .cards li:nth-child(odd) .card{transform:rotate(-.7deg)}
+html[data-theme=puni] #app .cards li:nth-child(even) .card{transform:rotate(.6deg)}
+html[data-theme=puni] #app .place-card{transform:rotate(.8deg)}
+html[data-theme=puni] #app .card::before, html[data-theme=puni] #app .place-card::before{content:"";position:absolute;left:24px;top:-9px;width:56px;height:18px;background:rgba(255,179,203,.9);transform:rotate(-6deg)}
+html[data-theme=puni] #app .cards li:nth-child(3n+2) .card::before{left:auto;right:30px;background:rgba(190,232,210,.95);transform:rotate(5deg)}
+html[data-theme=puni] #app .cards li:nth-child(3n+3) .card::before{left:42%;background:rgba(142,162,234,.8);transform:rotate(-3deg)}
+html[data-theme=puni] #app .place-card::before{left:42%;background:rgba(142,162,234,.8);transform:rotate(-3deg)}
+[data-theme=puni]{--f-radius:8px;--f-shadow:4px 4px 0 var(--ink);--ov-x:40px;--ov-top:26px}
+html[data-theme=puni] #mapframe{transform:rotate(-1deg);background:#fff;overflow:visible;border-radius:8px}
+html[data-theme=puni] #map{inset:10px 10px 44px;border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+html[data-theme=puni] #mapframe::after{content:"しもきた さんぽ ♡";position:absolute;left:14px;bottom:10px;font-weight:900;font-size:17px;color:var(--muted)}
+html[data-theme=puni] #mapframe .fx{display:block;width:64px;height:20px;top:-10px;opacity:.95}
+html[data-theme=puni] #mapframe .fx1{left:22px;background:rgba(255,179,203,.9);transform:rotate(-8deg)}
+html[data-theme=puni] #mapframe .fx2{right:22px;background:rgba(190,232,210,.92);transform:rotate(8deg)}
+html[data-theme=puni] .who{background:transparent;border:0;box-shadow:none;padding:0;gap:0}
+html[data-theme=puni] .who .avatar{width:48px;height:48px;border:3px solid #fff;box-shadow:0 0 0 2.5px var(--ink);background:var(--accent);z-index:1}
+html[data-theme=puni] .who span:not(.avatar){display:flex;align-items:center;height:36px;margin-left:-6px;padding:0 14px 0 14px;background:#fff;border:var(--line);border-radius:6px 18px 18px 6px;font-size:19px}
+html[data-theme=puni] .count:nth-child(1){background:var(--want)}
+html[data-theme=puni] .count:nth-child(2){background:var(--went)}
+html[data-theme=puni] .count:nth-child(3){background:var(--again)}
+html[data-theme=puni] .chip, html[data-theme=puni] .pill{border-radius:6px 16px 16px 6px}
+html[data-theme=puni] #app .place-card .pc-name{text-decoration:underline wavy var(--accent) 2px;text-underline-offset:6px}
+html[data-theme=puni] .btn.grow{background:var(--primary);color:var(--primary-ink)}
+
+/* --- きせかえ画面の見本 --- */
+.tt[data-theme=puni] .tt-map{overflow:visible;background:#fff;border:2.5px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);transform:rotate(-1deg)}
+.tt[data-theme=puni] .tt-svg{left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 54px);border:2px solid var(--ink);border-radius:4px;box-sizing:border-box}
+.tt[data-theme=puni] .tt-map::after{content:"しもきた さんぽ ♡";position:absolute;left:14px;bottom:10px;font-weight:900;font-size:17px;color:var(--muted)}
+.tt[data-theme=puni] .tt-map .fx{display:block;width:64px;height:20px;top:-10px}
+.tt[data-theme=puni] .tt-map .fx1{left:22px;background:rgba(255,179,203,.9);transform:rotate(-8deg)}
+.tt[data-theme=puni] .tt-map .fx2{right:22px;background:rgba(190,232,210,.92);transform:rotate(8deg)}
+.tt[data-theme=puni] .tt-card{--card-bg:#FFFBE0;box-shadow:3px 3px 0 var(--ink);border-radius:8px;transform:rotate(.8deg)}
+.tt[data-theme=puni] .tt-card::before{content:"";position:absolute;left:42%;top:-9px;width:56px;height:18px;background:rgba(142,162,234,.8);transform:rotate(-3deg)}
+.tt[data-theme=puni] .tt-who{border-radius:6px 18px 18px 6px}
+.tt[data-theme=puni] .tt-cnt span:nth-child(1){background:var(--want)}
+.tt[data-theme=puni] .tt-cnt span:nth-child(2){background:var(--went)}
+.tt[data-theme=puni] .tt-cnt span:nth-child(3){background:var(--again)}
+
+/* v10: カウントはタグのアイコン／タブバーは紙の上に浮かべる */
+html[data-theme=puni] .count .dot{display:none}
+html[data-theme=puni] .count .cico{display:inline-flex}
+html[data-theme=puni] .tabbar{background:var(--bg) var(--bgimg) 0 0/var(--bgsize);background-attachment:fixed;border:0;border-radius:0;margin:0}
+html[data-theme=puni] .tab{box-shadow:3px 3px 0 var(--ink)}
+html[data-theme=puni] .tab.on{box-shadow:3px 3px 0 var(--ink)}
+
+/* v11: 角の小さな星 */
+html[data-theme=puni] #view-map::after{content:"";position:absolute;z-index:560;pointer-events:none;background-repeat:no-repeat;background-size:contain;right:4px;top:58%;width:16px;height:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C7 11 11 7 12 1z' fill='%23FFB3CB' stroke='%233F3A66' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html[data-theme=puni] #view-map::before{content:"";position:absolute;z-index:560;pointer-events:none;background-repeat:no-repeat;background-size:contain;left:4px;top:58%;width:14px;height:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C7 11 11 7 12 1z' fill='%23fff' stroke='%233F3A66' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html[data-theme=puni] #view-list::after{content:"";position:fixed;z-index:560;pointer-events:none;left:6px;top:66px;width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C7 11 11 7 12 1z' fill='%23FFB3CB' stroke='%233F3A66' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
