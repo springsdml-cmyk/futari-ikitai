@@ -148,7 +148,7 @@ function heartSvg(on, size) {
 function tagIcon(tag, size) {
   var s = size || 22, st = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
   var inner = TAGS[tag].icon === 'heart'
-    ? '<path d="' + HEART_PATH + '" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+    ? '<path d="M12 21.5s-6.8-6.4-6.8-11.4a6.8 6.8 0 0 1 13.6 0c0 5-6.8 11.4-6.8 11.4zM12 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>'
     : TAGS[tag].icon === 'check'
       ? '<path d="M5 12.5l4.5 4.5L19 7.5" ' + st + '/>'
       : '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>';
@@ -246,7 +246,7 @@ function pinShape(theme, fill, mutual, tag) {
   var dot = function (stroke) { return '<circle cx="20" cy="18" r="5.5" fill="#fff"' + (stroke ? ' style="stroke:var(--ink)" stroke-width="2"' : '') + '/>'; };
   var center = mutual ? heart(9.6, 6.6, .85) : (pinMark(theme, tag, 20, 18, 7.4) || null);
   if (theme === 'ribbon') {
-    var bowp = '<g transform="translate(20 3.5) scale(.4) translate(-30 -17)" style="stroke:var(--ink)" stroke-width="4" stroke-linejoin="round"><path d="M30 17C25 7 15 3 8 5 2 7 2 17 7 22 13 27 24 24 30 17zM30 17C35 7 45 3 52 5 58 7 58 17 53 22 47 27 36 24 30 17z" fill="#FFE3E8"/><rect x="25.5" y="11.5" width="9" height="11" rx="4" style="fill:var(--ink)"/></g>';
+    var bowp = '<g transform="translate(20 4) scale(.42) translate(-30 -19)" fill="none" stroke-linejoin="round"><path d="M30 19C21 3 4 -2 2.5 9C1.5 18 17 27 30 19" style="stroke:var(--ink)" stroke-width="9" stroke-linecap="round"/><path d="M30 19C39 3 56 -2 57.5 9C58.5 18 43 27 30 19" style="stroke:var(--ink)" stroke-width="9" stroke-linecap="round"/><path d="M30 19C21 3 4 -2 2.5 9C1.5 18 17 27 30 19" stroke="#FFE3E8" stroke-width="5"/><path d="M30 19C39 3 56 -2 57.5 9C58.5 18 43 27 30 19" stroke="#FFE3E8" stroke-width="5"/><rect x="26.5" y="14.5" width="7" height="10" rx="3" fill="#FFE3E8" style="stroke:var(--ink)" stroke-width="2.6"/></g>';
     return '<path d="' + d + '" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="' + d + '" ' + f + ' stroke-width="2.5" stroke-linejoin="round"/>' + (center || dot(false)) + bowp;
   }
   if (theme === 'retro') {
@@ -498,7 +498,7 @@ var BURST_KINDS = { std: ['heart'], cherry: ['heart', 'dot'], ribbon: ['bow', 'h
 var BURST_COLORS = ['var(--pin-want)', 'var(--pin-went)', 'var(--pin-again)', 'var(--heart)'];
 function burstPiece(kind, color) {
   var st = 'style="fill:' + color + ';stroke:var(--ink)" stroke-width="2" stroke-linejoin="round"';
-  var d = { bow: '<g transform="translate(12 12) scale(.4) translate(-30 -20)" style="fill:' + color + ';stroke:var(--ink)" stroke-width="4.5" stroke-linejoin="round"><path d="M28 18L13.3 34.4 19.3 33.7 20.7 39.6 31 20zM32 18L46.7 34.4 40.7 33.7 39.3 39.6 29 20z"/><path d="M30 17C25 7 15 3 8 5 2 7 2 17 7 22 13 27 24 24 30 17zM30 17C35 7 45 3 52 5 58 7 58 17 53 22 47 27 36 24 30 17z"/><rect x="25.5" y="11.5" width="9" height="11" rx="4"/></g>', heart: '<path d="' + HEART_PATH + '" ' + st + '/>', dot: '<circle cx="12" cy="12" r="8" ' + st + '/>',
+  var d = { bow: '<g transform="translate(12 12.5) scale(.38) translate(-30 -19)" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M30 20C26 29 17 31 11 39" style="stroke:var(--ink)" stroke-width="11"/><path d="M30 20C34 29 43 31 49 39" style="stroke:var(--ink)" stroke-width="11"/><path d="M30 19C21 3 4 -2 2.5 9C1.5 18 17 27 30 19" style="stroke:var(--ink)" stroke-width="11"/><path d="M30 19C39 3 56 -2 57.5 9C58.5 18 43 27 30 19" style="stroke:var(--ink)" stroke-width="11"/><path d="M30 20C26 29 17 31 11 39" style="stroke:' + color + '" stroke-width="6.4"/><path d="M30 20C34 29 43 31 49 39" style="stroke:' + color + '" stroke-width="6.4"/><path d="M30 19C21 3 4 -2 2.5 9C1.5 18 17 27 30 19" style="stroke:' + color + '" stroke-width="6.4"/><path d="M30 19C39 3 56 -2 57.5 9C58.5 18 43 27 30 19" style="stroke:' + color + '" stroke-width="6.4"/><rect x="26.3" y="14" width="7.4" height="11" rx="3.2" style="fill:' + color + ';stroke:var(--ink)" stroke-width="2.4"/></g>', heart: '<path d="' + HEART_PATH + '" ' + st + '/>', dot: '<circle cx="12" cy="12" r="8" ' + st + '/>',
     square: '<rect x="5" y="5" width="14" height="14" ' + st + '/>', diamond: '<path d="M12 2l9 10-9 10-9-10z" ' + st + '/>',
     spark: '<path d="M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C7 11 11 7 12 1z" ' + st + '/>' }[kind];
   return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">' + d + '</svg>';
