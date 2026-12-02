@@ -1,6 +1,6 @@
 /* きせかえ：クール（このファイルだけを直せばこのデザインだけが変わる） */
-[data-theme=cool]{--bg:#DCEBFA;--dot:#FFFFFF;--ink:#1F3A93;--muted:#4A5C99;--accent:#FF6B3D;--accent-ink:#1F3A93;--primary:#1F3A93;--primary-ink:#fff;--heart:#FF6B3D;--focus:#1F3A93;
-  --want:#FFE0D6;--went:#D6E2FB;--again:#CFF0E3;--pin-want:#FF6B3D;--pin-went:#2F5DD8;--pin-again:#1FA67A;--tab-on:#1F3A93;--tab-on-ink:#fff;--tab-off-bg:#fff;--tab-off-line:#1F3A93;
+[data-theme=cool]{--bg:#DCEBFA;--dot:#FFFFFF;--ink:#1F3A93;--muted:#4A5C99;--accent:#FF9A73;--accent-ink:#1F3A93;--primary:#1F3A93;--primary-ink:#fff;--heart:#FF6B3D;--focus:#1F3A93;
+  --want:#FFE0D6;--went:#D6E2FB;--again:#CFF0E3;--pin-want:#FF6B3D;--pin-went:#2F5DD8;--pin-again:#12805C;--tab-on:#1F3A93;--tab-on-ink:#fff;--tab-off-bg:#fff;--tab-off-line:#1F3A93;
   --bgimg:linear-gradient(var(--dot) 2px,transparent 2px),linear-gradient(90deg,var(--dot) 2px,transparent 2px);--bgsize:24px 24px}
 [data-theme=cool]{--r:20px}
 html[data-theme=cool] #app .card, html[data-theme=cool] #app .place-card{--card-bg:#FFF1A8}
@@ -11,9 +11,9 @@ html[data-theme=cool] .tabbar{border-top-color:transparent}
 [data-theme=cool]{--f-radius:20px;--f-shadow:4px 4px 0 var(--ink)}
 html[data-theme=cool] #app .place-card .pc-name{font-size:21px}
 html[data-theme=cool] .btn.grow{background:var(--ink);color:#fff}
-html[data-theme=cool] .pill.on[data-tag=want]{background:#FF6B3D;color:#fff}
+html[data-theme=cool] .pill.on[data-tag=want]{background:#FF9A73;color:var(--ink)}
 html[data-theme=cool] .pill.on[data-tag=went]{background:#2F5DD8;color:#fff}
-html[data-theme=cool] .pill.on[data-tag=again]{background:#1FA67A;color:#fff}
+html[data-theme=cool] .pill.on[data-tag=again]{background:#12805C;color:#fff}
 
 /* --- きせかえ画面の見本 --- */
 .tt[data-theme=cool] .tt-card{--card-bg:#FFF1A8;border-radius:20px}
@@ -26,3 +26,6 @@ html[data-theme=cool] #app .pc-ico svg{display:none}
 html[data-theme=cool] #app .pc-ico[data-tag=want]{background:var(--pin-want)!important}
 html[data-theme=cool] #app .pc-ico[data-tag=went]{background:var(--pin-went)!important}
 html[data-theme=cool] #app .pc-ico[data-tag=again]{background:var(--pin-again)!important}
+
+/* v12 うごき：クールは短くキビキビ */
+html[data-theme=cool] .pin.fresh.sel>svg{animation-duration:240ms}

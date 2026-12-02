@@ -1,33 +1,38 @@
 /* きせかえ：さくらんぼ（このファイルだけを直せばこのデザインだけが変わる） */
-[data-theme=cherry]{--bg:#FFF8F0;--dot:#6FA6D8;--ink:#5A2433;--muted:#8A5563;--accent:#F4A3B3;--accent-ink:#5A2433;--primary:#C8344D;--primary-ink:#fff;--heart:#D9435B;--focus:#8E1F36;
-  --want:#FFD0D8;--went:#CFE3F5;--again:#FFE7B8;--pin-want:#D9435B;--pin-went:#6FA6D8;--pin-again:#F5C26B;--tab-on:#C8344D;--tab-on-ink:#fff;--tab-off-bg:#fff;--tab-off-line:#C8344D;
+[data-theme=cherry]{--bg:#FFF8F0;--dot:#6FA6D8;--ink:#5A2433;--muted:#8A5563;--accent:#F4A3B3;--accent-ink:#5A2433;--primary:#C8344D;--primary-ink:#fff;--heart:#C8344D;--focus:#8E1F36;
+  --want:#FFD0D8;--went:#CFE3F5;--again:#FFE7B8;--pin-want:#C8344D;--pin-went:#6FA6D8;--pin-again:#F5C26B;--tab-on:#C8344D;--tab-on-ink:#fff;--tab-off-bg:#fff;--tab-off-line:#C8344D;
   --bgimg:repeating-linear-gradient(90deg,rgba(111,166,216,.30) 0 7px,transparent 7px 46px),repeating-linear-gradient(0deg,rgba(111,166,216,.30) 0 7px,transparent 7px 46px);--bgsize:auto}
 [data-theme=cherry]{--r:24px}
-html[data-theme=cherry] #app .card, html[data-theme=cherry] #app .place-card{--card-bg:#FFE3E6;border-color:#D9435B;box-shadow:none}
+html[data-theme=cherry] #app .card, html[data-theme=cherry] #app .place-card{--card-bg:#FFE3E6;border-color:#C8344D;box-shadow:none}
 html[data-theme=cherry] #app .cards li:nth-child(even) .card{--card-bg:#fff}
 html[data-theme=cherry] #app .card::before, html[data-theme=cherry] #app .place-card::before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:10px;background:radial-gradient(circle at 50% 100%,var(--card-bg) 6px,transparent 6.5px) 0 0/16px 10px repeat-x}
-html[data-theme=cherry] .tabbar{border-color:#D9435B}
-html[data-theme=cherry] .who, html[data-theme=cherry] .count, html[data-theme=cherry] .gear, html[data-theme=cherry] .chip, html[data-theme=cherry] .btn, html[data-theme=cherry] .fab, html[data-theme=cherry] .addr input, html[data-theme=cherry] .zoom button{box-shadow:none;border-color:#D9435B}
-[data-theme=cherry]{--f-border:2.5px solid #D9435B;--f-radius:24px;--f-shadow:none}
+html[data-theme=cherry] .tabbar{border-color:#C8344D}
+html[data-theme=cherry] .who, html[data-theme=cherry] .count, html[data-theme=cherry] .gear, html[data-theme=cherry] .chip, html[data-theme=cherry] .btn, html[data-theme=cherry] .fab, html[data-theme=cherry] .addr input, html[data-theme=cherry] .zoom button{box-shadow:none;border-color:#C8344D}
+[data-theme=cherry]{--f-border:2.5px solid #C8344D;--f-radius:24px;--f-shadow:none}
 html[data-theme=cherry] #app .place-card::after{content:"";position:absolute;right:18px;top:-24px;width:48px;height:30px;z-index:2;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 34'%3E%3Cpath d='M27 17C18 3 4 2 3 10s14 11 24 7zM27 17C36 3 50 2 51 10S37 27 27 17z' fill='%23D9435B' stroke='%235A2433' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M27 17l-9 15M27 17l9 15' stroke='%235A2433' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='17' r='5' fill='%23D9435B' stroke='%235A2433' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
-html[data-theme=cherry] .who, html[data-theme=cherry] .count{border-color:#D9435B}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 34'%3E%3Cpath d='M27 17C18 3 4 2 3 10s14 11 24 7zM27 17C36 3 50 2 51 10S37 27 27 17z' fill='%23C8344D' stroke='%235A2433' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M27 17l-9 15M27 17l9 15' stroke='%235A2433' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='17' r='5' fill='%23C8344D' stroke='%235A2433' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-theme=cherry] .who, html[data-theme=cherry] .count{border-color:#C8344D}
 html[data-theme=cherry] .who{font-size:20px}
-html[data-theme=cherry] .pill.on, html[data-theme=cherry] .chip.on{background:#D9435B;color:#fff}
-html[data-theme=cherry] .pill{border-color:#D9435B}
-html[data-theme=cherry] .hbtn{box-shadow:none;border-color:#D9435B}
+html[data-theme=cherry] .pill.on, html[data-theme=cherry] .chip.on{background:#C8344D;color:#fff}
+html[data-theme=cherry] .pill{border-color:#C8344D}
+html[data-theme=cherry] .hbtn{box-shadow:none;border-color:#C8344D}
 html[data-theme=cherry] #app .card h3{font-size:19px}
-html[data-theme=cherry] .badge-mutual{background:#D9435B;color:#fff;border-color:#D9435B}
+html[data-theme=cherry] .badge-mutual{background:#C8344D;color:#fff;border-color:#C8344D}
 
 /* --- きせかえ画面の見本 --- */
-.tt[data-theme=cherry] .tt-who,.tt[data-theme=cherry] .tt-who i,.tt[data-theme=cherry] .tt-cnt span{border-color:#D9435B;box-shadow:none}
-.tt[data-theme=cherry] .tt-tabs{border-top-color:#D9435B}
-.tt[data-theme=cherry] .tt-tabs span{border-color:#D9435B}
-.tt[data-theme=cherry] .tt-card{--card-bg:#FFE3E6;border-color:#D9435B;box-shadow:none;border-radius:24px}
+.tt[data-theme=cherry] .tt-who,.tt[data-theme=cherry] .tt-who i,.tt[data-theme=cherry] .tt-cnt span{border-color:#C8344D;box-shadow:none}
+.tt[data-theme=cherry] .tt-tabs{border-top-color:#C8344D}
+.tt[data-theme=cherry] .tt-tabs span{border-color:#C8344D}
+.tt[data-theme=cherry] .tt-card{--card-bg:#FFE3E6;border-color:#C8344D;box-shadow:none;border-radius:24px}
 .tt[data-theme=cherry] .tt-card::before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:10px;background:radial-gradient(circle at 50% 100%,#FFE3E6 6px,transparent 6.5px) 0 0/16px 10px repeat-x}
 .tt[data-theme=cherry] .tt-card::after{content:"";position:absolute;right:18px;top:-24px;width:48px;height:30px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 34'%3E%3Cpath d='M27 17C18 3 4 2 3 10s14 11 24 7zM27 17C36 3 50 2 51 10S37 27 27 17z' fill='%23D9435B' stroke='%235A2433' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M27 17l-9 15M27 17l9 15' stroke='%235A2433' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='17' r='5' fill='%23D9435B' stroke='%235A2433' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
-.tt[data-theme=cherry] .tt-card em{background:#D9435B;color:#fff;border-color:#D9435B}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 34'%3E%3Cpath d='M27 17C18 3 4 2 3 10s14 11 24 7zM27 17C36 3 50 2 51 10S37 27 27 17z' fill='%23C8344D' stroke='%235A2433' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M27 17l-9 15M27 17l9 15' stroke='%235A2433' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='17' r='5' fill='%23C8344D' stroke='%235A2433' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+.tt[data-theme=cherry] .tt-card em{background:#C8344D;color:#fff;border-color:#C8344D}
 
 /* v11: 角の小さな星 */
-html[data-theme=cherry] #view-map::after{content:"";position:absolute;z-index:560;pointer-events:none;background-repeat:no-repeat;background-size:contain;right:5px;top:62px;width:18px;height:18px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C7 11 11 7 12 1z' fill='%23fff' stroke='%23D9435B' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html[data-theme=cherry] #view-map::after{content:"";position:absolute;z-index:560;pointer-events:none;background-repeat:no-repeat;background-size:contain;right:5px;top:62px;width:18px;height:18px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C7 11 11 7 12 1z' fill='%23fff' stroke='%23C8344D' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
+/* v12 うごき：さくらんぼはへたからぶらんと揺れる／星はたまにきらり */
+html[data-theme=cherry] .pin.fresh.sel>svg{transform-origin:60% 20%;animation:cswing 620ms var(--ease) both}
+@keyframes cswing{0%{transform:translateY(-8px) scale(1.3) rotate(-16deg)}30%{transform:translateY(-8px) scale(1.3) rotate(11deg)}55%{transform:translateY(-8px) scale(1.3) rotate(-6deg)}80%{transform:translateY(-8px) scale(1.3) rotate(3deg)}100%{transform:translateY(-8px) scale(1.3) rotate(0)}}
+html[data-theme=cherry] #view-map::after{animation:twinkle 3.6s var(--ease) -2s infinite}

@@ -1,5 +1,5 @@
 /* きせかえ：ポップ（このファイルだけを直せばこのデザインだけが変わる） */
-[data-theme=pop]{--bg:#FFFFFF;--dot:#FFFFFF;--ink:#0F4C5C;--muted:#4F7480;--accent:#FF6F7D;--accent-ink:#0F4C5C;--primary:#0F4C5C;--primary-ink:#fff;--heart:#FF6F7D;--focus:#0F4C5C;
+[data-theme=pop]{--bg:#FFFFFF;--dot:#FFFFFF;--ink:#0F4C5C;--muted:#4F7480;--accent:#FF9AA4;--accent-ink:#0F4C5C;--primary:#0F4C5C;--primary-ink:#fff;--heart:#FF6F7D;--focus:#0F4C5C;
   --want:#FFD9DD;--went:#CDF3F4;--again:#D5E4E8;--pin-want:#FF6F7D;--pin-went:#2DB8BD;--pin-again:#0F4C5C;--tab-on:#0F4C5C;--tab-on-ink:#fff;--tab-off-bg:#fff;--tab-off-line:#0F4C5C;
   --band:#3FD0D4;--tabbg:#FF6F7D;--bgimg:none;--bgsize:auto}
 html[data-theme=pop] .top .who, html[data-theme=pop] .top .count{border-color:#0F4C5C}
@@ -13,16 +13,16 @@ html[data-theme=pop] #app .card, html[data-theme=pop] #app .place-card{border-ra
 html[data-theme=pop] #mapframe{background:#fff}
 html[data-theme=pop] #app .place-card .pc-name{text-shadow:2px 2px 0 #3FD0D4}
 html[data-theme=pop] .btn.grow{background:var(--ink);color:#fff}
-html[data-theme=pop] .pill.on[data-tag=want]{background:#FF6F7D;color:#fff}
-html[data-theme=pop] .pill.on[data-tag=went]{background:#2DB8BD;color:#fff}
+html[data-theme=pop] .pill.on[data-tag=want]{background:#FF9AA4;color:var(--ink)}
+html[data-theme=pop] .pill.on[data-tag=went]{background:#7FE0E3;color:var(--ink)}
 html[data-theme=pop] .pill.on[data-tag=again]{background:#0F4C5C;color:#fff}
-html[data-theme=pop] .chip.on{background:#FF6F7D;color:var(--ink)}
+html[data-theme=pop] .chip.on{background:var(--accent);color:var(--ink)}
 
 /* --- きせかえ画面の見本 --- */
 .tt[data-theme=pop] .tt-map{border:0;border-radius:0;box-shadow:none}
 .tt[data-theme=pop] .tt-top,.tt[data-theme=pop] .tt-tabs{background-image:var(--confetti)}
 .tt[data-theme=pop] .tt-card{box-shadow:0 5px 0 #FF6F7D;border-radius:22px}
-.tt[data-theme=pop] .tt-card em{background:#FF6F7D}
+.tt[data-theme=pop] .tt-card em{background:#FF9AA4}
 
 /* v10: 丸アイコンのかわりに、タグの色のてん */
 html[data-theme=pop] #app .pc-ico{width:14px;height:14px;border:0;margin-right:2px}
@@ -31,3 +31,6 @@ html[data-theme=pop] #app .pc-ico[data-tag=want]{background:var(--pin-want)!impo
 html[data-theme=pop] #app .pc-ico[data-tag=went]{background:var(--pin-went)!important}
 html[data-theme=pop] #app .pc-ico[data-tag=again]{background:var(--pin-again)!important}
 html[data-theme=pop] .tabbar{border:0;border-radius:0;margin:0}
+
+/* v12 うごき：ポップは大きくバウンド */
+html[data-theme=pop] .pin.fresh.sel>svg{animation-duration:440ms;animation-timing-function:var(--pop)}
