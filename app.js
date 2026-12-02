@@ -14,8 +14,9 @@ var SOURCES = [
   ['tiktok.com', 'TikTok'], ['youtube.com', 'YouTube'], ['youtu.be', 'YouTube']
 ];
 
-var TILE_URL = 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png';
-var TILE_ATTR = '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>';
+var STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+var RASTER_STYLE = { version: 8, sources: { gsi: { type: 'raster', tiles: ['https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>' } }, layers: [{ id: 'gsi', type: 'raster', source: 'gsi', paint: { 'raster-saturation': -0.6, 'raster-contrast': -0.3, 'raster-brightness-min': 0.25 } }] };
+var CUTE = { land: '#FFF1F4', landuse: '#FFE9EF', water: '#CFE7F7', green: '#D8F1DC', building: '#FFDDE6', road: '#FFFFFF', casing: '#FFC6D6', rail: '#F2B5C8', border: '#EDBBCB', text: '#8A5A66', halo: '#FFF8FA' };
 
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -105,11 +106,49 @@ function avatarSvg(who) {
 function avatar(who) { return '<span class="avatar ' + who + '">' + avatarSvg(who) + '</span>'; }
 
 /* ---------- map ---------- */
-var map, layer, markers = {}, meMarker;
+var map, markers = {}, meMarker;
+function setupFallback(m) {
+  var ok = false, fell = false;
+  m.on('styledata', function () { try { if (m.getStyle() && m.getStyle().layers.length) ok = true; } catch (e) {} });
+  m.on('error', function () { if (!ok && !fell) { fell = true; m.setStyle(RASTER_STYLE); } });
+  m.on('load', function () { applyCute(m); });
+}
+function applyCute(m) {
+  var st; try { st = m.getStyle(); } catch (e) { return; }
+  if (!st || !st.layers) return;
+  var P = CUTE;
+  st.layers.forEach(function (ly) {
+    var id = ly.id.toLowerCase(), t = ly.type;
+    var paint = function (k, v) { try { m.setPaintProperty(ly.id, k, v); } catch (e) {} };
+    try {
+      if (t === 'background') paint('background-color', P.land);
+      else if (t === 'fill') {
+        if (/water/.test(id)) paint('fill-color', P.water);
+        else if (/park|grass|wood|forest|green|garden|golf|meadow|cemetery|pitch|recreation|scrub|farm|landcover/.test(id)) paint('fill-color', P.green);
+        else if (/building/.test(id)) paint('fill-color', P.building);
+        else paint('fill-color', P.landuse);
+        paint('fill-outline-color', 'rgba(0,0,0,0)');
+      } else if (t === 'fill-extrusion') paint('fill-extrusion-color', P.building);
+      else if (t === 'line') {
+        if (/water|river|stream|canal/.test(id)) paint('line-color', P.water);
+        else if (/rail|transit|subway/.test(id)) paint('line-color', P.rail);
+        else if (/boundary|admin/.test(id)) paint('line-color', P.border);
+        else if (/casing/.test(id)) paint('line-color', P.casing);
+        else if (/road|street|highway|bridge|tunnel|motorway|trunk|primary|secondary|tertiary|path|service|link|minor|major/.test(id)) paint('line-color', P.road);
+      } else if (t === 'symbol') {
+        paint('text-color', P.text); paint('text-halo-color', P.halo); paint('text-halo-width', 1.6);
+        paint('icon-opacity', 0.55);
+        if (m.getLayoutProperty(ly.id, 'text-field') != null) {
+          m.setLayoutProperty(ly.id, 'text-field', ['coalesce', ['get', 'name:ja'], ['get', 'name:nonlatin'], ['get', 'name']]);
+        }
+      }
+    } catch (e) {}
+  });
+}
 function initMap() {
-  map = L.map('map', { zoomControl: false, attributionControl: true }).setView([35.6595, 139.67], 13);
-  L.tileLayer(TILE_URL, { maxZoom: 18, attribution: TILE_ATTR }).addTo(map);
-  layer = L.layerGroup().addTo(map);
+  map = new maplibregl.Map({ container: 'map', style: STYLE_URL, center: [139.67, 35.6595], zoom: 13, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+  map.touchZoomRotate.disableRotation();
+  setupFallback(map);
   map.on('click', function () { select(null); });
 }
 function pinHtml(p, sel, i, still) {
@@ -123,20 +162,27 @@ function renderPins() {
   S.places.forEach(function (p, i) {
     if (!isFinite(p.lat) || !isFinite(p.lng)) return;
     seen[p.id] = 1;
-    var icon = L.divIcon({ className: '', html: pinHtml(p, p.id === S.sel, i, !S.firstPins), iconSize: [40, 48], iconAnchor: [20, 46] });
-    if (markers[p.id]) { markers[p.id].setIcon(icon).setLatLng([p.lat, p.lng]); }
+    var html = pinHtml(p, p.id === S.sel, i, !S.firstPins);
+    if (markers[p.id]) { markers[p.id].el.innerHTML = html; markers[p.id].m.setLngLat([p.lng, p.lat]); }
     else {
-      var m = L.marker([p.lat, p.lng], { icon: icon, keyboard: true, title: p.name }).addTo(layer);
-      m.on('click', function (e) { L.DomEvent.stopPropagation(e); select(p.id); });
-      markers[p.id] = m;
+      var el = document.createElement('div');
+      el.className = 'mk'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', p.name); el.tabIndex = 0;
+      el.innerHTML = html;
+      el.addEventListener('click', function (e) { e.stopPropagation(); select(p.id); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(p.id); } });
+      var m = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, 3] }).setLngLat([p.lng, p.lat]).addTo(map);
+      markers[p.id] = { m: m, el: el };
     }
   });
-  Object.keys(markers).forEach(function (id) { if (!seen[id]) { layer.removeLayer(markers[id]); delete markers[id]; } });
+  Object.keys(markers).forEach(function (id) { if (!seen[id]) { markers[id].m.remove(); delete markers[id]; } });
   S.firstPins = false;
 }
 function fitAll() {
-  var pts = S.places.filter(function (p) { return isFinite(p.lat) && isFinite(p.lng); }).map(function (p) { return [p.lat, p.lng]; });
-  if (pts.length) map.fitBounds(pts, { padding: [60, 60], maxZoom: 15, animate: false });
+  var pts = S.places.filter(function (p) { return isFinite(p.lat) && isFinite(p.lng); });
+  if (!pts.length) return;
+  var b = new maplibregl.LngLatBounds();
+  pts.forEach(function (p) { b.extend([p.lng, p.lat]); });
+  map.fitBounds(b, { padding: 60, maxZoom: 15, animate: false });
 }
 function select(id) {
   S.sel = id;
@@ -144,8 +190,8 @@ function select(id) {
   if (id) {
     var p = byId(id);
     if (p) {
-      var pt = map.project([p.lat, p.lng], map.getZoom()).add([0, 110]);
-      map.panTo(map.unproject(pt, map.getZoom()), { animate: true, duration: .35 });
+      var pt = map.project([p.lng, p.lat]);
+      map.easeTo({ center: map.unproject([pt.x, pt.y + 110]), duration: 350 });
     }
   }
 }
@@ -176,6 +222,7 @@ function heartsReadonly(level) {
 }
 function renderCard() {
   var el = $('#card'), p = byId(S.sel);
+  $('#app').classList.toggle('has-card', !!p && S.view === 'map');
   if (!p) { el.hidden = true; el.innerHTML = ''; return; }
   var t = TAGS[p.tag], o = other();
   el.hidden = false;
@@ -284,7 +331,7 @@ function showView(v) {
   $('#view-map').hidden = v !== 'map'; $('#view-list').hidden = v !== 'list';
   $$('.tab').forEach(function (t) { t.classList.toggle('on', t.dataset.view === v); t.setAttribute('aria-current', t.dataset.view === v ? 'page' : 'false'); });
   $('#card').hidden = v !== 'map' || !S.sel;
-  if (v === 'map') setTimeout(function () { map.invalidateSize(); }, 0);
+  if (v === 'map') setTimeout(function () { map.resize(); }, 0);
   else renderList();
 }
 function bind() {
@@ -302,8 +349,8 @@ function bind() {
     toast('現在地をさがしてるよ…');
     navigator.geolocation.getCurrentPosition(function (g) {
       S.pos = { lat: g.coords.latitude, lng: g.coords.longitude }; S.near = true;
-      if (meMarker) meMarker.setLatLng([S.pos.lat, S.pos.lng]);
-      else meMarker = L.marker([S.pos.lat, S.pos.lng], { icon: L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [16, 16] }), interactive: false }).addTo(map);
+      if (meMarker) meMarker.setLngLat([S.pos.lng, S.pos.lat]);
+      else { var d = document.createElement('div'); d.className = 'me-dot'; meMarker = new maplibregl.Marker({ element: d }).setLngLat([S.pos.lng, S.pos.lat]).addTo(map); }
       hideToast(); renderList();
     }, function () { toast('現在地をひらけなかったよ。設定で位置情報を許可してね'); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
   });
@@ -375,16 +422,18 @@ function setLocation(lat, lng, address, note) {
   A.lat = lat; A.lng = lng; A.address = address || '';
   $('#mini-wrap').hidden = false;
   if (!A.mini) {
-    A.mini = L.map('mini', { zoomControl: false, attributionControl: false, dragging: true }).setView([lat, lng], 16);
-    L.tileLayer(TILE_URL, { maxZoom: 18 }).addTo(A.mini);
-    A.mini.on('click', function (e) { moveMini(e.latlng.lat, e.latlng.lng); });
-    A.miniMarker = L.marker([lat, lng], { draggable: true, icon: L.divIcon({ className: '', html: pinHtml({ tag: 'want', mutual: false }, true, 0, true), iconSize: [40, 48], iconAnchor: [20, 46] }) }).addTo(A.mini);
-    A.miniMarker.on('dragend', function () { var ll = A.miniMarker.getLatLng(); A.lat = ll.lat; A.lng = ll.lng; A.address = ''; });
+    A.mini = new maplibregl.Map({ container: 'mini', style: STYLE_URL, center: [lng, lat], zoom: 16, attributionControl: false, dragRotate: false });
+    A.mini.touchZoomRotate.disableRotation();
+    setupFallback(A.mini);
+    A.mini.on('click', function (e) { moveMini(e.lngLat.lat, e.lngLat.lng); });
+    var el = document.createElement('div'); el.className = 'mk'; el.innerHTML = pinHtml({ tag: 'want', mutual: false }, true, 0, true);
+    A.miniMarker = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, 3], draggable: true }).setLngLat([lng, lat]).addTo(A.mini);
+    A.miniMarker.on('dragend', function () { var ll = A.miniMarker.getLngLat(); A.lat = ll.lat; A.lng = ll.lng; A.address = ''; });
   }
-  setTimeout(function () { A.mini.invalidateSize(); A.mini.setView([lat, lng], 16); A.miniMarker.setLatLng([lat, lng]); }, 60);
+  setTimeout(function () { A.mini.resize(); A.mini.jumpTo({ center: [lng, lat], zoom: 16 }); A.miniMarker.setLngLat([lng, lat]); }, 60);
   $('#mini-note').textContent = note || 'この場所でいい？ ちがうときはピンをドラッグ';
 }
-function moveMini(lat, lng) { A.miniMarker.setLatLng([lat, lng]); A.lat = lat; A.lng = lng; A.address = ''; }
+function moveMini(lat, lng) { A.miniMarker.setLngLat([lng, lat]); A.lat = lat; A.lng = lng; A.address = ''; }
 function showDup(p) {
   var w = $('#dup-warn');
   w.hidden = false;
@@ -443,7 +492,7 @@ function save() {
     err.textContent = '追加できなかったよ。もう一度ためしてね'; err.hidden = false;
   });
 }
-function fitOne(p) { map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15), { animate: true }); }
+function fitOne(p) { map.easeTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 15) }); }
 
 /* ---------- mock api (動作確認用: #t=mock-w&api=mock) ---------- */
 function mockLoad() {
