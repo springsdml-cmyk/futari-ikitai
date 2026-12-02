@@ -2,9 +2,9 @@
 /* ふたりのいきたい front end. 合言葉(token)とAPIのURLは、最初に開いたリンクの # から端末に保存する。 */
 
 var TAGS = {
-  want:  { label: '行きたい',    pin: '#FF7DA3', fill: '#FFC2D4', icon: 'heart' },
-  went:  { label: '2人で行った', pin: '#7FCB93', fill: '#BFE3C6', icon: 'check' },
-  again: { label: 'また行きたい', pin: '#FFC93C', fill: '#FFE08A', icon: 'star' }
+  want:  { label: '行きたい',    pin: 'var(--pin-want)', fill: 'var(--want)', icon: 'heart' },
+  went:  { label: '2人で行った', pin: 'var(--pin-went)', fill: 'var(--went)', icon: 'check' },
+  again: { label: 'また行きたい', pin: 'var(--pin-again)', fill: 'var(--again)', icon: 'star' }
 };
 var HEART_PATH = 'M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z';
 var SOURCES = [
@@ -16,6 +16,14 @@ var SOURCES = [
 
 var STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 var RASTER_STYLE = { version: 8, sources: { gsi: { type: 'raster', tiles: ['https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>' } }, layers: [{ id: 'gsi', type: 'raster', source: 'gsi', paint: { 'raster-saturation': -0.6, 'raster-contrast': -0.3, 'raster-brightness-min': 0.25 } }] };
+var PALETTES = {
+  std:    { land: '#FFF1F4', landuse: '#FFE9EF', water: '#CFE7F7', green: '#D8F1DC', building: '#FFDDE6', road: '#FFFFFF', casing: '#FFC6D6', rail: '#F2B5C8', border: '#EDBBCB', text: '#8A5A66', halo: '#FFF8FA' },
+  retro:  { land: '#FFFFFF', landuse: '#FFD9E3', water: '#CFE5F5', green: '#CDEBD3', building: '#FFC9D8', road: '#FFFFFF', casing: '#F2A9BF', rail: '#F2A9BF', border: '#E7B3C3', text: '#6B5A7A', halo: '#FFFFFF' },
+  cherry: { land: '#FFFDF8', landuse: '#FFE0E6', water: '#CFE3F5', green: '#D5EDD8', building: '#FFD0D8', road: '#FFFFFF', casing: '#F1A6B8', rail: '#F1A6B8', border: '#EDBBC6', text: '#8A5563', halo: '#FFFDF8' },
+  puni:   { land: '#FFFFFF', landuse: '#E6E3FA', water: '#CFE0FA', green: '#D3F0E0', building: '#DCD8F7', road: '#FFFFFF', casing: '#B6B0EE', rail: '#B6B0EE', border: '#C9C4F2', text: '#6A6592', halo: '#FFFFFF' },
+  pop:    { land: '#FFFFFF', landuse: '#E9F7F8', water: '#CDEAFB', green: '#D3F0E0', building: '#D6F0F2', road: '#FFFFFF', casing: '#9FD8DB', rail: '#9FD8DB', border: '#B5E3E5', text: '#4F7480', halo: '#FFFFFF' },
+  cool:   { land: '#FFFFFF', landuse: '#EAF1FD', water: '#CDEAFB', green: '#D3F0E0', building: '#DCE6FA', road: '#FFFFFF', casing: '#A9BDF0', rail: '#A9BDF0', border: '#BCCBF3', text: '#4A5C99', halo: '#FFFFFF' }
+};
 var CUTE = { land: '#FFF1F4', landuse: '#FFE9EF', water: '#CFE7F7', green: '#D8F1DC', building: '#FFDDE6', road: '#FFFFFF', casing: '#FFC6D6', rail: '#F2B5C8', border: '#EDBBCB', text: '#8A5A66', halo: '#FFF8FA' };
 
 var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -40,17 +48,27 @@ var other = function () { return S.me === 'w' ? 'k' : 'w'; };
 /* ---------- api ---------- */
 function call(action, data) {
   if (S.api === 'mock') return mockCall(action, data || {});
+  S.lastErr = '';
   var body = JSON.stringify(Object.assign({ token: S.token, action: action }, data || {}));
   return fetch(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow' })
-    .then(function (r) { return r.json(); });
+    .then(function (r) { S.lastStatus = r.status; return r.text(); })
+    .then(function (t) {
+      try { return JSON.parse(t); } catch (e) { S.lastErr = 'JSONではない応答(' + S.lastStatus + ')'; throw new Error('nojson'); }
+    })
+    .catch(function (e) { if (!S.lastErr) S.lastErr = '通信できず'; throw e; });
 }
+function ng(msg) { return msg + '（' + (S.api ? '…' + S.api.slice(-4) + ' ' : '') + (S.lastErr || '') + '）'; }
 
 /* ---------- boot ---------- */
 function boot() {
-  var h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('t') && h.get('api')) {
-    lsSet('fl.t', h.get('t')); lsSet('fl.api', h.get('api'));
-    history.replaceState(null, '', location.pathname + location.search);
+  var h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+  var t = h.get('t') || q.get('t'), api = h.get('api') || q.get('api');
+  if (t && api) {
+    lsSet('fl.t', t); lsSet('fl.api', api);
+    // ホーム画面に追加したときも合言葉が残るよう、アドレスの ? のほうに入れておく
+    history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(t) + '&api=' + encodeURIComponent(api));
+  } else if (lsGet('fl.t') && lsGet('fl.api')) {
+    history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(lsGet('fl.t')) + '&api=' + encodeURIComponent(lsGet('fl.api')));
   }
   S.token = lsGet('fl.t') || ''; S.api = lsGet('fl.api') || '';
   if (!S.token || !S.api) { $('#gate').hidden = false; return; }
@@ -58,7 +76,7 @@ function boot() {
   var cached = lsGet('fl.cache');
   if (cached) { try { var c = JSON.parse(cached); S.places = c.places || []; S.me = c.me || 'w'; S.names = c.names || S.names; } catch (e) {} }
   $('#app').hidden = false;
-  initMap(); bind(); renderAll();
+  loadTheme(); initMap(); bind(); renderAll();
   refresh(true);
   setInterval(function () { if (!document.hidden) refresh(false); }, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(false); });
@@ -81,21 +99,21 @@ function refresh(first) {
     if (first) fitAll();
   }).catch(function () {
     refreshing = false;
-    if (first) toast('つながらなかったよ。あとでもう一度ためしてね');
+    if (first) toast(ng('つながらなかったよ。あとでもう一度ためしてね'));
   });
 }
 
 /* ---------- icons ---------- */
 function heartSvg(on, size) {
-  return '<svg viewBox="0 0 24 24" width="' + (size || 28) + '" height="' + (size || 28) + '" aria-hidden="true"><path d="' + HEART_PATH + '" fill="' + (on ? '#FF7DA3' : '#FFFFFF') + '" stroke="' + (on ? '#4A2630' : '#C9A9B2') + '" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+  return '<svg viewBox="0 0 24 24" width="' + (size || 28) + '" height="' + (size || 28) + '" aria-hidden="true"><path d="' + HEART_PATH + '" style="fill:' + (on ? 'var(--heart)' : '#FFFFFF') + ';stroke:' + (on ? 'var(--ink)' : 'var(--muted)') + '" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 }
 function tagIcon(tag, size) {
-  var s = size || 22, st = 'fill="none" stroke="#4A2630" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+  var s = size || 22, st = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
   var inner = TAGS[tag].icon === 'heart'
-    ? '<path d="' + HEART_PATH + '" fill="#4A2630" stroke="#4A2630" stroke-width="1.5" stroke-linejoin="round"/>'
+    ? '<path d="' + HEART_PATH + '" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
     : TAGS[tag].icon === 'check'
       ? '<path d="M5 12.5l4.5 4.5L19 7.5" ' + st + '/>'
-      : '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" fill="#4A2630" stroke="#4A2630" stroke-width="1.2" stroke-linejoin="round"/>';
+      : '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>';
   return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true">' + inner + '</svg>';
 }
 function avatarSvg(who) {
@@ -107,6 +125,7 @@ function avatar(who) { return '<span class="avatar ' + who + '">' + avatarSvg(wh
 
 /* ---------- map ---------- */
 var map, markers = {}, meMarker;
+var curTheme = 'std';
 function setupFallback(m) {
   var ok = false, fell = false;
   m.on('styledata', function () { try { if (m.getStyle() && m.getStyle().layers.length) ok = true; } catch (e) {} });
@@ -116,7 +135,7 @@ function setupFallback(m) {
 function applyCute(m) {
   var st; try { st = m.getStyle(); } catch (e) { return; }
   if (!st || !st.layers) return;
-  var P = CUTE;
+  var P = PALETTES[curTheme] || PALETTES.std;
   st.layers.forEach(function (ly) {
     var id = ly.id.toLowerCase(), t = ly.type;
     var paint = function (k, v) { try { m.setPaintProperty(ly.id, k, v); } catch (e) {} };
@@ -153,9 +172,11 @@ function initMap() {
 }
 function pinHtml(p, sel, i, still) {
   var t = TAGS[p.tag];
+  var center = p.mutual
+    ? '<path d="' + HEART_PATH + '" transform="translate(9.6 6.6) scale(.85)" fill="#fff"/>'
+    : '<circle cx="20" cy="18" r="5.5" fill="#fff"/>';
   return '<div class="pin' + (sel ? ' sel' : '') + '" style="' + (still ? 'animation:none;' : '--i:' + i) + '">' +
-    '<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 45C20 45 4 30 4 18a16 16 0 0 1 32 0c0 12-16 27-16 27z" fill="' + t.pin + '" stroke="#4A2630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="18" r="5.5" fill="#fff" stroke="#4A2630" stroke-width="2"/></svg>' +
-    (p.mutual ? '<span class="pin-heart">' + heartSvg(true, 13) + '</span>' : '') + '</div>';
+    '<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 45C20 45 4 30 4 18a16 16 0 0 1 32 0c0 12-16 27-16 27z" style="fill:' + t.pin + ';stroke:var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>' + center + '</svg></div>';
 }
 function renderPins() {
   var seen = {};
@@ -263,7 +284,7 @@ function setTemp(p, lv) {
     if (!r.ok) throw new Error(r.error);
     if (r.mutualNow || (!wasMutual && p.mutual)) { burst(); toast('ふたりとも行きたい！'); }
     if (r.place) replace(r.place);
-  }).catch(function () { p.temp[S.me] = prev; p.mutual = p.temp.w >= 1 && p.temp.k >= 1; renderAll(); toast('保存できなかったよ。もう一度ためしてね'); });
+  }).catch(function () { p.temp[S.me] = prev; p.mutual = p.temp.w >= 1 && p.temp.k >= 1; renderAll(); toast(ng('保存できなかったよ。もう一度ためしてね')); });
 }
 function setTag(p, tag) {
   var prev = p.tag; p.tag = tag; renderAll();
@@ -271,7 +292,7 @@ function setTag(p, tag) {
     if (!r.ok) throw new Error(r.error);
     replace(r.place);
     if (tag === 'went') { burst(); toast(S.names[other()] + 'に知らせたよ'); }
-  }).catch(function () { p.tag = prev; renderAll(); toast('保存できなかったよ。もう一度ためしてね'); });
+  }).catch(function () { p.tag = prev; renderAll(); toast(ng('保存できなかったよ。もう一度ためしてね')); });
 }
 function replace(np) {
   S.places = S.places.map(function (x) { return x.id === np.id ? np : x; });
@@ -358,7 +379,7 @@ function bind() {
     var b = e.target.closest('[data-id]'); if (!b) return;
     showView('map'); select(b.dataset.id);
   });
-  initSheet();
+  initSheet(); initSettings(); initMapTools();
 }
 
 /* ---------- toast / burst ---------- */
@@ -461,7 +482,7 @@ function find() {
     return true;
   }).catch(function () {
     b.disabled = false; b.textContent = '場所をさがす';
-    err.textContent = 'つながらなかったよ。もう一度ためしてね'; err.hidden = false; return false;
+    err.textContent = ng('つながらなかったよ。もう一度ためしてね'); err.hidden = false; return false;
   });
 }
 function save() {
@@ -489,7 +510,7 @@ function save() {
     }, 700);
   }).catch(function () {
     A.saving = false; btn.disabled = false; btn.textContent = S.names[other()] + 'に知らせて追加';
-    err.textContent = '追加できなかったよ。もう一度ためしてね'; err.hidden = false;
+    err.textContent = ng('追加できなかったよ。もう一度ためしてね'); err.hidden = false;
   });
 }
 function fitOne(p) { map.easeTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 15) }); }
@@ -539,3 +560,89 @@ function mockCall(action, d) {
 }
 
 boot();
+
+
+/* ---------- きせかえ ---------- */
+var THEME_LIST = [
+  { key: 'std',    name: '標準',       bg: '#FFF0F3', ink: '#4A2630', pins: ['#FF7DA3', '#7FCB93', '#FFC93C'], deco: 'pill', acc: '#FF7DA3', grid: false },
+  { key: 'retro',  name: 'レトロPC',   bg: '#FFF4F1', ink: '#3A2A4D', pins: ['#FF8FB1', '#7FCB93', '#F5C33B'], deco: 'win',  acc: '#7FB0D5', grid: true },
+  { key: 'cherry', name: 'さくらんぼ', bg: '#FFF8F0', ink: '#5A2433', pins: ['#D9435B', '#6FA6D8', '#F5C26B'], deco: 'pill', acc: '#D9435B', grid: true },
+  { key: 'puni',   name: 'ぷにメモ',   bg: '#EEF0FD', ink: '#3F3A66', pins: ['#FF8FB1', '#8EA2EA', '#F5C33B'], deco: 'pill', acc: '#FFB3CB', grid: true },
+  { key: 'pop',    name: 'ポップ',     bg: '#FFFFFF', ink: '#0F4C5C', pins: ['#FF6F7D', '#2DB8BD', '#0F4C5C'], deco: 'band', acc: '#3FD0D4', grid: false },
+  { key: 'cool',   name: 'クール',     bg: '#DCEBFA', ink: '#1F3A93', pins: ['#FF6B3D', '#2F5DD8', '#1FA67A'], deco: 'pill', acc: '#2F5DD8', grid: true }
+];
+function applyTheme(key) {
+  if (!PALETTES[key]) key = 'std';
+  curTheme = key;
+  document.documentElement.setAttribute('data-theme', key);
+  var tc = { std: '#FFF0F3', retro: '#FFF4F1', cherry: '#FFF8F0', puni: '#EEF0FD', pop: '#3FD0D4', cool: '#DCEBFA' }[key];
+  var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', tc);
+  [typeof map !== 'undefined' ? map : null, A && A.mini].forEach(function (mm) { if (mm) { try { applyCute(mm); } catch (e) {} } });
+  if (typeof renderAll === 'function' && S.token) { try { renderTop(); } catch (e) {} }
+}
+function loadTheme() { applyTheme(lsGet('fl.theme') || 'std'); }
+function themeThumb(t) {
+  function drop(x, y, fill, heart) {
+    var d = 'M18 46C18 46 3 31 3 17a15 15 0 0 1 30 0c0 14-15 29-15 29z';
+    var c = heart ? '<path d="' + HEART_PATH + '" transform="translate(8.4 7.2) scale(.8)" fill="#fff"/>' : '<circle cx="18" cy="17" r="5.5" fill="#fff"/>';
+    return '<g transform="translate(' + (x - 12.6) + ' ' + (y - 32.2) + ') scale(.7)"><path d="' + d + '" fill="' + fill + '" stroke="' + t.ink + '" stroke-width="3" stroke-linejoin="round"/>' + c + '</g>';
+  }
+  var deco = '';
+  if (t.deco === 'band') deco = '<div class="tt-band" style="background:' + t.acc + '"></div><div class="tt-band b" style="background:#FF6F7D"></div>';
+  if (t.deco === 'win') deco = '<div class="tt-win" style="background:' + t.acc + ';border-color:' + t.ink + '"></div>';
+  if (t.deco === 'pill' || t.deco === 'band') deco += '<div class="tt-pill" style="border-color:' + t.ink + '"></div>';
+  var nav = '<div class="tt-nav" style="background:' + (t.deco === 'band' ? '#fff' : t.ink) + '"></div>';
+  return '<div class="tt" style="border-color:' + t.ink + '"><div class="tt-bg' + (t.grid ? ' grid' : '') + '" style="background-color:' + t.bg + '"></div>' + deco +
+    '<svg viewBox="0 0 150 100" aria-hidden="true">' + drop(40, 64, t.pins[0], true) + drop(82, 52, t.pins[1], false) + drop(112, 70, t.pins[2], false) + '</svg>' + nav + '</div>';
+}
+var saved = 'std', pick = 'std';
+function openSettings() {
+  saved = lsGet('fl.theme') || 'std'; pick = saved;
+  renderThemeGrid();
+  $('#settings').hidden = false;
+}
+function renderThemeGrid() {
+  $('#theme-grid').innerHTML = THEME_LIST.map(function (t) {
+    var on = t.key === pick;
+    return '<button type="button" class="theme-card' + (on ? ' on' : '') + '" data-k="' + t.key + '" aria-pressed="' + on + '">' +
+      (on ? '<span class="theme-check"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') +
+      themeThumb(t) + '<span class="theme-name">' + t.name + '</span></button>';
+  }).join('');
+}
+function closeSettings(revert) {
+  if (revert) applyTheme(saved);
+  $('#settings').hidden = true;
+}
+function initSettings() {
+  $('#btn-gear').addEventListener('click', openSettings);
+  $('#settings-back').addEventListener('click', function () { closeSettings(true); });
+  $('#theme-grid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-k]'); if (!b) return;
+    pick = b.dataset.k; applyTheme(pick); renderThemeGrid();
+  });
+  $('#btn-theme-ok').addEventListener('click', function () { lsSet('fl.theme', pick); saved = pick; closeSettings(false); toast('デザインを変えたよ'); });
+}
+
+/* ---------- 地図の上のボタン：ズーム・住所さがし ---------- */
+var searchPin = null;
+function initMapTools() {
+  $('#zoom-in').addEventListener('click', function () { map.zoomIn({ duration: 250 }); });
+  $('#zoom-out').addEventListener('click', function () { map.zoomOut({ duration: 250 }); });
+  $('#addr-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = $('#addr-q').value.trim(); if (!q) return;
+    var b = $('#addr-go'); b.disabled = true;
+    call('search', { name: q, area: '', url: '' }).then(function (r) {
+      b.disabled = false;
+      var c = r && r.candidates && r.candidates[0];
+      if (!c) { toast('見つからなかったよ。ちがう言い方でためしてね'); return; }
+      select(null);
+      map.flyTo({ center: [c.lng, c.lat], zoom: 16, duration: 700 });
+      if (searchPin) searchPin.remove();
+      var d = document.createElement('div'); d.className = 'search-pin'; d.setAttribute('aria-label', 'さがした場所');
+      searchPin = new maplibregl.Marker({ element: d }).setLngLat([c.lng, c.lat]).addTo(map);
+      toast(c.address || q);
+    }).catch(function () { b.disabled = false; toast(ng('つながらなかったよ。もう一度ためしてね')); });
+  });
+  map.on('click', function () { if (searchPin) { searchPin.remove(); searchPin = null; } });
+}
