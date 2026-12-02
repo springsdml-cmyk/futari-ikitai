@@ -35,6 +35,7 @@ var SOURCES = [
   ['line.me', 'LINE'],
   ['lin.ee', 'LINE'],
   ['maps.app.goo.gl', 'Googleマップ'],
+  ['share.google', 'Google'],
   ['goo.gl', 'Googleマップ'],
   ['g.co', 'Googleマップ'],
   ['google.com', 'Googleマップ'],
@@ -547,7 +548,7 @@ function initSheet() {
   $$('[data-close]', $('#sheet')).forEach(function (b) { b.addEventListener('click', closeSheet); });
 }
 /* ---------- 共有リンクから名前と場所を自動入力 ---------- */
-var urlTimer = null, lastResolved = '', resolveSeq = 0, READABLE = /(maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.google\.|maps\.apple\.com|tabelog\.com|gnavi\.co\.jp|hotpepper\.jp)/i;
+var urlTimer = null, lastResolved = '', resolveSeq = 0, READABLE = /(share\.google|g\.co\/|maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.google\.|maps\.apple\.com|tabelog\.com|gnavi\.co\.jp|hotpepper\.jp)/i;
 function areaFromAddress(a) {
   var m = /(?:都|道|府|県)([^\s0-9０-９\-－、,]+?[区市町村])/.exec(a || '');
   return m ? m[1] : '';
