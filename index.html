@@ -13,9 +13,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=7">
-<link rel="stylesheet" href="style.css?v=7">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=9">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div id="app" hidden>
@@ -27,7 +27,7 @@
 
   <main>
     <section id="view-map" class="view">
-      <div id="map" aria-label="地図"></div>
+      <div id="mapframe"><div id="map" aria-label="地図"></div><i class="fx fx1"></i><i class="fx fx2"></i></div>
       <form class="addr" id="addr-form" role="search">
         <input id="addr-q" type="text" autocomplete="off" enterkeyhint="search" placeholder="住所や駅名で地図をさがす" aria-label="住所や駅名で地図をさがす">
         <button class="go" id="addr-go" type="submit" aria-label="さがす"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M15.2 15.2L20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
@@ -43,10 +43,10 @@
     </section>
 
     <section id="view-list" class="view" hidden>
-      <div class="filters" id="filters" role="tablist"></div>
-      <div class="list-tools">
-        <button class="chip" id="sort-near" type="button">近い順</button>
-        <button class="chip" id="only-mutual" type="button" aria-pressed="false">両想いだけ</button>
+      <div class="filters" id="filterbar">
+        <span id="filters" role="tablist"></span>
+        <button class="chip tool" id="sort-near" type="button">近い順</button>
+        <button class="chip tool" id="only-mutual" type="button" aria-pressed="false">両想いだけ</button>
       </div>
       <ul id="list" class="cards"></ul>
       <p id="empty" class="empty" hidden></p>
@@ -139,7 +139,7 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="burst" class="burst" aria-hidden="true"></div>
 
-<script src="vendor/maplibre-gl.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="vendor/maplibre-gl.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
