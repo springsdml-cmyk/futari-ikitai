@@ -1,0 +1,492 @@
+'use strict';
+/* ふたりのいきたい front end. 合言葉(token)とAPIのURLは、最初に開いたリンクの # から端末に保存する。 */
+
+var TAGS = {
+  want:  { label: '行きたい',    pin: '#FF7DA3', fill: '#FFC2D4', icon: 'heart' },
+  went:  { label: '2人で行った', pin: '#7FCB93', fill: '#BFE3C6', icon: 'check' },
+  again: { label: 'また行きたい', pin: '#FFC93C', fill: '#FFE08A', icon: 'star' }
+};
+var HEART_PATH = 'M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z';
+var SOURCES = [
+  ['tabelog.com', '食べログ'], ['gnavi.co.jp', 'ぐるなび'], ['instagram.com', 'Instagram'],
+  ['hotpepper.jp', 'ホットペッパー'], ['retty.me', 'Retty'], ['x.com', 'X'], ['twitter.com', 'X'],
+  ['maps.app.goo.gl', 'Googleマップ'], ['google.com', 'Googleマップ'], ['google.co.jp', 'Googleマップ'],
+  ['tiktok.com', 'TikTok'], ['youtube.com', 'YouTube'], ['youtu.be', 'YouTube']
+];
+
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+/* ---------- state ---------- */
+var S = {
+  token: '', api: '', me: 'w', names: { w: 'はるか', k: 'かれ' },
+  places: [], sel: null, filter: 'all', onlyMutual: false, near: false, pos: null,
+  view: 'map', firstListRender: true, firstPins: true
+};
+var other = function () { return S.me === 'w' ? 'k' : 'w'; };
+
+/* ---------- api ---------- */
+function call(action, data) {
+  if (S.api === 'mock') return mockCall(action, data || {});
+  var body = JSON.stringify(Object.assign({ token: S.token, action: action }, data || {}));
+  return fetch(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow' })
+    .then(function (r) { return r.json(); });
+}
+
+/* ---------- boot ---------- */
+function boot() {
+  var h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('t') && h.get('api')) {
+    lsSet('fl.t', h.get('t')); lsSet('fl.api', h.get('api'));
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  S.token = lsGet('fl.t') || ''; S.api = lsGet('fl.api') || '';
+  if (!S.token || !S.api) { $('#gate').hidden = false; return; }
+
+  var cached = lsGet('fl.cache');
+  if (cached) { try { var c = JSON.parse(cached); S.places = c.places || []; S.me = c.me || 'w'; S.names = c.names || S.names; } catch (e) {} }
+  $('#app').hidden = false;
+  initMap(); bind(); renderAll();
+  refresh(true);
+  setInterval(function () { if (!document.hidden) refresh(false); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(false); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+
+var refreshing = false;
+function refresh(first) {
+  if (refreshing) return Promise.resolve();
+  refreshing = true;
+  return call('list').then(function (r) {
+    refreshing = false;
+    if (!r.ok) {
+      if (r.error === 'unauthorized') { lsDel('fl.t'); lsDel('fl.api'); $('#app').hidden = true; $('#gate').hidden = false; return; }
+      throw new Error(r.error);
+    }
+    S.me = r.me; S.names = r.names; S.places = r.places;
+    lsSet('fl.cache', JSON.stringify({ places: S.places, me: S.me, names: S.names }));
+    renderAll();
+    if (first) fitAll();
+  }).catch(function () {
+    refreshing = false;
+    if (first) toast('つながらなかったよ。あとでもう一度ためしてね');
+  });
+}
+
+/* ---------- icons ---------- */
+function heartSvg(on, size) {
+  return '<svg viewBox="0 0 24 24" width="' + (size || 28) + '" height="' + (size || 28) + '" aria-hidden="true"><path d="' + HEART_PATH + '" fill="' + (on ? '#FF7DA3' : '#FFFFFF') + '" stroke="' + (on ? '#4A2630' : '#C9A9B2') + '" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+}
+function tagIcon(tag, size) {
+  var s = size || 22, st = 'fill="none" stroke="#4A2630" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+  var inner = TAGS[tag].icon === 'heart'
+    ? '<path d="' + HEART_PATH + '" fill="#4A2630" stroke="#4A2630" stroke-width="1.5" stroke-linejoin="round"/>'
+    : TAGS[tag].icon === 'check'
+      ? '<path d="M5 12.5l4.5 4.5L19 7.5" ' + st + '/>'
+      : '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" fill="#4A2630" stroke="#4A2630" stroke-width="1.2" stroke-linejoin="round"/>';
+  return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true">' + inner + '</svg>';
+}
+function avatarSvg(who) {
+  return who === 'w'
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="6" fill="#FFF" stroke="#4A2630" stroke-width="2"/><path d="M12 7C9 3 6 5 7 7s5 0 5 0zm0 0c3-4 6-2 5 0s-5 0-5 0z" fill="#FF7DA3" stroke="#4A2630" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10" cy="13" r="1" fill="#4A2630"/><circle cx="14" cy="13" r="1" fill="#4A2630"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="6" fill="#FFF" stroke="#4A2630" stroke-width="2"/><path d="M12 8V5M12 5c-3-2-5 0-5 1.5C9 7 12 5 12 5zm0 0c3-2 5 0 5 1.5C15 7 12 5 12 5z" fill="#7FCB93" stroke="#4A2630" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="10" cy="14" r="1" fill="#4A2630"/><circle cx="14" cy="14" r="1" fill="#4A2630"/></svg>';
+}
+function avatar(who) { return '<span class="avatar ' + who + '">' + avatarSvg(who) + '</span>'; }
+
+/* ---------- map ---------- */
+var map, layer, markers = {}, meMarker;
+function initMap() {
+  map = L.map('map', { zoomControl: false, attributionControl: true }).setView([35.6595, 139.67], 13);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19, subdomains: 'abcd',
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
+  }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+  map.on('click', function () { select(null); });
+}
+function pinHtml(p, sel, i, still) {
+  var t = TAGS[p.tag];
+  return '<div class="pin' + (sel ? ' sel' : '') + '" style="' + (still ? 'animation:none;' : '--i:' + i) + '">' +
+    '<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 45C20 45 4 30 4 18a16 16 0 0 1 32 0c0 12-16 27-16 27z" fill="' + t.pin + '" stroke="#4A2630" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="18" r="5.5" fill="#fff" stroke="#4A2630" stroke-width="2"/></svg>' +
+    (p.mutual ? '<span class="pin-heart">' + heartSvg(true, 13) + '</span>' : '') + '</div>';
+}
+function renderPins() {
+  var seen = {};
+  S.places.forEach(function (p, i) {
+    if (!isFinite(p.lat) || !isFinite(p.lng)) return;
+    seen[p.id] = 1;
+    var icon = L.divIcon({ className: '', html: pinHtml(p, p.id === S.sel, i, !S.firstPins), iconSize: [40, 48], iconAnchor: [20, 46] });
+    if (markers[p.id]) { markers[p.id].setIcon(icon).setLatLng([p.lat, p.lng]); }
+    else {
+      var m = L.marker([p.lat, p.lng], { icon: icon, keyboard: true, title: p.name }).addTo(layer);
+      m.on('click', function (e) { L.DomEvent.stopPropagation(e); select(p.id); });
+      markers[p.id] = m;
+    }
+  });
+  Object.keys(markers).forEach(function (id) { if (!seen[id]) { layer.removeLayer(markers[id]); delete markers[id]; } });
+  S.firstPins = false;
+}
+function fitAll() {
+  var pts = S.places.filter(function (p) { return isFinite(p.lat) && isFinite(p.lng); }).map(function (p) { return [p.lat, p.lng]; });
+  if (pts.length) map.fitBounds(pts, { padding: [60, 60], maxZoom: 15, animate: false });
+}
+function select(id) {
+  S.sel = id;
+  renderPins(); renderCard();
+  if (id) {
+    var p = byId(id);
+    if (p) {
+      var pt = map.project([p.lat, p.lng], map.getZoom()).add([0, 110]);
+      map.panTo(map.unproject(pt, map.getZoom()), { animate: true, duration: .35 });
+    }
+  }
+}
+function byId(id) { return S.places.filter(function (p) { return p.id === id; })[0]; }
+
+/* ---------- header / counts ---------- */
+function renderTop() {
+  $('#who').innerHTML = avatar(S.me) + '<span>' + esc(S.names[S.me]) + '</span>';
+  var c = { want: 0, went: 0, again: 0 };
+  S.places.forEach(function (p) { if (c[p.tag] != null) c[p.tag]++; });
+  $('#counts').innerHTML = Object.keys(TAGS).map(function (k) {
+    return '<span class="count" aria-label="' + TAGS[k].label + ' ' + c[k] + '件"><i class="dot" style="background:' + TAGS[k].pin + '"></i>' + c[k] + '</span>';
+  }).join('');
+}
+
+/* ---------- place card ---------- */
+function heartsEditable(level, id) {
+  var out = '<div class="hearts" role="group" aria-label="行きたい度">';
+  for (var i = 1; i <= 3; i++) {
+    out += '<button type="button" class="h' + (level >= i ? ' on' : '') + '" data-lv="' + i + '" aria-label="行きたい度 ' + i + '" aria-pressed="' + (level >= i) + '">' + heartSvg(level >= i) + '</button>';
+  }
+  return out + '</div>';
+}
+function heartsReadonly(level) {
+  var out = '<div class="hearts ro" aria-label="行きたい度 ' + level + '">';
+  for (var i = 1; i <= 3; i++) out += '<span class="h">' + heartSvg(level >= i, 20) + '</span>';
+  return out + '</div>';
+}
+function renderCard() {
+  var el = $('#card'), p = byId(S.sel);
+  if (!p) { el.hidden = true; el.innerHTML = ''; return; }
+  var t = TAGS[p.tag], o = other();
+  el.hidden = false;
+  el.innerHTML =
+    '<div class="pc-top">' +
+      '<div class="pc-ico" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</div>' +
+      '<div style="min-width:0"><h3 class="pc-name">' + esc(p.name) + (p.mutual ? '<span class="badge-mutual">' + heartSvg(true, 14) + '両想い</span>' : '') + '</h3>' +
+      '<p class="pc-meta">' + esc([p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></div>' +
+      '<button type="button" class="pc-close" data-act="close" aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>' +
+    '</div>' +
+    '<div class="pc-hearts">' +
+      '<div class="hrow">' + avatar(S.me) + heartsEditable(p.temp[S.me], p.id) + '</div>' +
+      '<div class="hrow">' + avatar(o) + heartsReadonly(p.temp[o]) + '</div>' +
+    '</div>' +
+    '<div class="pills" role="group" aria-label="タグ" style="margin-top:8px">' +
+      Object.keys(TAGS).map(function (k) {
+        return '<button type="button" class="pill' + (p.tag === k ? ' on' : '') + '" data-tag="' + k + '" aria-pressed="' + (p.tag === k) + '">' + tagIcon(k, 16) + TAGS[k].label + '</button>';
+      }).join('') +
+    '</div>' +
+    '<div class="pc-actions">' +
+      (p.url ? '<a class="btn grow" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.source || 'URL') + 'を開く</a>' : '') +
+    '</div>';
+  el.onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.act === 'close') return select(null);
+    if (b.dataset.lv) {
+      var lv = +b.dataset.lv, cur = p.temp[S.me];
+      return setTemp(p, cur === lv ? lv - 1 : lv);
+    }
+    if (b.dataset.tag && b.dataset.tag !== p.tag) return setTag(p, b.dataset.tag);
+  };
+}
+function setTemp(p, lv) {
+  var prev = p.temp[S.me], wasMutual = p.mutual;
+  p.temp[S.me] = lv; p.mutual = p.temp.w >= 1 && p.temp.k >= 1;
+  renderAll();
+  call('setTemp', { id: p.id, temp: lv }).then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    if (r.mutualNow || (!wasMutual && p.mutual)) { burst(); toast('ふたりとも行きたい！'); }
+    if (r.place) replace(r.place);
+  }).catch(function () { p.temp[S.me] = prev; p.mutual = p.temp.w >= 1 && p.temp.k >= 1; renderAll(); toast('保存できなかったよ。もう一度ためしてね'); });
+}
+function setTag(p, tag) {
+  var prev = p.tag; p.tag = tag; renderAll();
+  call('setTag', { id: p.id, tag: tag }).then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    replace(r.place);
+    if (tag === 'went') { burst(); toast(S.names[other()] + 'に知らせたよ'); }
+  }).catch(function () { p.tag = prev; renderAll(); toast('保存できなかったよ。もう一度ためしてね'); });
+}
+function replace(np) {
+  S.places = S.places.map(function (x) { return x.id === np.id ? np : x; });
+  lsSet('fl.cache', JSON.stringify({ places: S.places, me: S.me, names: S.names }));
+  renderAll();
+}
+
+/* ---------- list ---------- */
+function dist(a, b) {
+  var R = 6371, rad = Math.PI / 180, dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+function fmtDist(km) { return km < 1 ? Math.round(km * 10) * 100 / 10 + 'm' : (km < 10 ? km.toFixed(1) : Math.round(km)) + 'km'; }
+function renderFilters() {
+  var items = [['all', 'ぜんぶ']].concat(Object.keys(TAGS).map(function (k) { return [k, TAGS[k].label]; }));
+  $('#filters').innerHTML = items.map(function (it) {
+    return '<button type="button" class="chip' + (S.filter === it[0] ? ' on' : '') + '" role="tab" aria-selected="' + (S.filter === it[0]) + '" data-f="' + it[0] + '">' + it[1] + '</button>';
+  }).join('');
+  $('#sort-near').classList.toggle('on', S.near);
+  $('#sort-near').setAttribute('aria-pressed', S.near);
+  $('#only-mutual').setAttribute('aria-pressed', S.onlyMutual);
+}
+function renderList() {
+  renderFilters();
+  var arr = S.places.filter(function (p) {
+    return (S.filter === 'all' || p.tag === S.filter) && (!S.onlyMutual || p.mutual);
+  });
+  if (S.near && S.pos) {
+    arr.forEach(function (p) { p._d = dist(S.pos, p); });
+    arr.sort(function (a, b) { return a._d - b._d; });
+  } else {
+    arr.sort(function (a, b) { return String(b.addedAt).localeCompare(String(a.addedAt)); });
+  }
+  var ul = $('#list');
+  ul.innerHTML = arr.map(function (p, i) {
+    var t = TAGS[p.tag];
+    return '<li><button type="button" class="card' + (S.firstListRender ? '' : ' still') + '" style="--i:' + Math.min(i, 8) + '" data-id="' + esc(p.id) + '">' +
+      '<span class="pc-ico" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</span>' +
+      '<span class="info"><h3>' + esc(p.name) + '</h3><p><span class="tagchip" style="background:' + t.fill + '">' + t.label + '</span></p><p class="m">' + esc([p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></span>' +
+      (S.near && S.pos ? '<span class="dist">' + fmtDist(p._d) + '</span>' : '') +
+      (p.mutual ? '<span aria-label="両想い">' + heartSvg(true, 24) + '</span>' : '') +
+      avatar(p.by) + '</button></li>';
+  }).join('');
+  var empty = $('#empty');
+  empty.hidden = arr.length > 0;
+  empty.textContent = S.places.length === 0 ? 'まだ何もないよ。右下の「追加」から入れてみてね' : 'この条件の場所はまだないよ';
+  if (S.view === 'list') S.firstListRender = false;
+}
+
+/* ---------- render all ---------- */
+function renderAll() { renderTop(); renderPins(); renderCard(); renderList(); }
+
+/* ---------- tabs / events ---------- */
+function showView(v) {
+  S.view = v;
+  $('#view-map').hidden = v !== 'map'; $('#view-list').hidden = v !== 'list';
+  $$('.tab').forEach(function (t) { t.classList.toggle('on', t.dataset.view === v); t.setAttribute('aria-current', t.dataset.view === v ? 'page' : 'false'); });
+  $('#card').hidden = v !== 'map' || !S.sel;
+  if (v === 'map') setTimeout(function () { map.invalidateSize(); }, 0);
+  else renderList();
+}
+function bind() {
+  $$('.tab').forEach(function (t) { t.addEventListener('click', function () { showView(t.dataset.view); }); });
+  $('#fab-map').addEventListener('click', openSheet);
+  $('#fab-list').addEventListener('click', openSheet);
+  $('#filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]'); if (!b) return;
+    S.filter = b.dataset.f; S.firstListRender = false; renderList();
+  });
+  $('#only-mutual').addEventListener('click', function () { S.onlyMutual = !S.onlyMutual; S.firstListRender = false; renderList(); });
+  $('#sort-near').addEventListener('click', function () {
+    if (S.near) { S.near = false; renderList(); return; }
+    if (!navigator.geolocation) return toast('この端末では現在地が使えないよ');
+    toast('現在地をさがしてるよ…');
+    navigator.geolocation.getCurrentPosition(function (g) {
+      S.pos = { lat: g.coords.latitude, lng: g.coords.longitude }; S.near = true;
+      if (meMarker) meMarker.setLatLng([S.pos.lat, S.pos.lng]);
+      else meMarker = L.marker([S.pos.lat, S.pos.lng], { icon: L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [16, 16] }), interactive: false }).addTo(map);
+      hideToast(); renderList();
+    }, function () { toast('現在地をひらけなかったよ。設定で位置情報を許可してね'); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+  });
+  $('#list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-id]'); if (!b) return;
+    showView('map'); select(b.dataset.id);
+  });
+  initSheet();
+}
+
+/* ---------- toast / burst ---------- */
+var toastTimer;
+function toast(msg) {
+  var t = $('#toast'); t.textContent = msg; t.hidden = false;
+  t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 2600);
+}
+function hideToast() { $('#toast').hidden = true; }
+function burst() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var b = $('#burst'), n = 9, html = '';
+  for (var i = 0; i < n; i++) {
+    var a = (i / n) * Math.PI * 2 + Math.random() * .5, d = 70 + Math.random() * 60;
+    html += '<i style="--dx:' + Math.cos(a) * d + 'px;--dy:' + (Math.sin(a) * d - 30) + 'px;--r:' + (Math.random() * 80 - 40) + 'deg">' + heartSvg(true, 22) + '</i>';
+  }
+  b.innerHTML = html; setTimeout(function () { b.innerHTML = ''; }, 800);
+}
+
+/* ---------- add sheet ---------- */
+var A = { tag: 'want', temp: 1, lat: null, lng: null, address: '', force: false, saving: false, mini: null, miniMarker: null };
+function detectSource(u) {
+  var m = /^https?:\/\/([^\/?#]+)/i.exec((u || '').trim()); if (!m) return '';
+  var host = m[1].toLowerCase().replace(/^www\./, '');
+  for (var i = 0; i < SOURCES.length; i++) { var d = SOURCES[i][0]; if (host === d || host.slice(-(d.length + 1)) === '.' + d) return SOURCES[i][1]; }
+  return host;
+}
+function renderAddControls() {
+  $('#tag-pills').innerHTML = Object.keys(TAGS).map(function (k) {
+    return '<button type="button" class="pill' + (A.tag === k ? ' on' : '') + '" data-tag="' + k + '" aria-pressed="' + (A.tag === k) + '">' + tagIcon(k, 16) + TAGS[k].label + '</button>';
+  }).join('');
+  $('#add-hearts').innerHTML = [1, 2, 3].map(function (i) {
+    return '<button type="button" class="h' + (A.temp >= i ? ' on' : '') + '" data-lv="' + i + '" aria-label="行きたい度 ' + i + '" aria-pressed="' + (A.temp >= i) + '">' + heartSvg(A.temp >= i) + '</button>';
+  }).join('');
+}
+function initSheet() {
+  $('#tag-pills').addEventListener('click', function (e) { var b = e.target.closest('[data-tag]'); if (b) { A.tag = b.dataset.tag; renderAddControls(); } });
+  $('#add-hearts').addEventListener('click', function (e) { var b = e.target.closest('[data-lv]'); if (b) { var lv = +b.dataset.lv; A.temp = A.temp === lv ? lv - 1 : lv; renderAddControls(); } });
+  $('#f-url').addEventListener('input', function () {
+    var s = detectSource(this.value), c = $('#src-chip');
+    c.hidden = !s; c.textContent = s;
+    A.force = false; $('#dup-warn').hidden = true;
+  });
+  $('#f-name').addEventListener('input', function () { A.force = false; $('#dup-warn').hidden = true; });
+  $('#btn-find').addEventListener('click', function () { find(); });
+  $('#add-form').addEventListener('submit', function (e) { e.preventDefault(); save(); });
+  $$('[data-close]', $('#sheet')).forEach(function (b) { b.addEventListener('click', closeSheet); });
+}
+function openSheet() {
+  A = { tag: 'want', temp: 1, lat: null, lng: null, address: '', force: false, saving: false, mini: A.mini, miniMarker: A.miniMarker };
+  $('#add-form').reset(); $('#src-chip').hidden = true; $('#dup-warn').hidden = true; $('#add-err').hidden = true;
+  $('#mini-wrap').hidden = true; $('#btn-save').disabled = false; $('#btn-save').textContent = S.names[other()] + 'に知らせて追加';
+  $('#heart-label').textContent = '行きたい度';
+  renderAddControls();
+  $('#sheet').hidden = false;
+  setTimeout(function () { $('#f-url').focus({ preventScroll: true }); }, 350);
+}
+function closeSheet() { $('#sheet').hidden = true; }
+function setLocation(lat, lng, address, note) {
+  A.lat = lat; A.lng = lng; A.address = address || '';
+  $('#mini-wrap').hidden = false;
+  if (!A.mini) {
+    A.mini = L.map('mini', { zoomControl: false, attributionControl: false, dragging: true }).setView([lat, lng], 16);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd' }).addTo(A.mini);
+    A.mini.on('click', function (e) { moveMini(e.latlng.lat, e.latlng.lng); });
+    A.miniMarker = L.marker([lat, lng], { draggable: true, icon: L.divIcon({ className: '', html: pinHtml({ tag: 'want', mutual: false }, true, 0, true), iconSize: [40, 48], iconAnchor: [20, 46] }) }).addTo(A.mini);
+    A.miniMarker.on('dragend', function () { var ll = A.miniMarker.getLatLng(); A.lat = ll.lat; A.lng = ll.lng; A.address = ''; });
+  }
+  setTimeout(function () { A.mini.invalidateSize(); A.mini.setView([lat, lng], 16); A.miniMarker.setLatLng([lat, lng]); }, 60);
+  $('#mini-note').textContent = note || 'この場所でいい？ ちがうときはピンをドラッグ';
+}
+function moveMini(lat, lng) { A.miniMarker.setLatLng([lat, lng]); A.lat = lat; A.lng = lng; A.address = ''; }
+function showDup(p) {
+  var w = $('#dup-warn');
+  w.hidden = false;
+  w.innerHTML = '「' + esc(p.name) + '」はもう入ってるよ（' + esc(S.names[p.by]) + 'が追加）。' +
+    '<br><button type="button" class="btn" id="dup-open">いまのを見る</button> <button type="button" class="btn" id="dup-force">それでも追加</button>';
+  $('#dup-open').onclick = function () { closeSheet(); showView('map'); select(p.id); };
+  $('#dup-force').onclick = function () { A.force = true; w.hidden = true; save(); };
+}
+function find() {
+  var name = $('#f-name').value.trim(), area = $('#f-area').value.trim(), url = $('#f-url').value.trim();
+  var err = $('#add-err'); err.hidden = true;
+  if (!name) { err.textContent = '店名を入れてね'; err.hidden = false; $('#f-name').focus(); return Promise.resolve(false); }
+  var b = $('#btn-find'); b.disabled = true; b.textContent = 'さがしてるよ…';
+  return call('search', { name: name, area: area, url: url }).then(function (r) {
+    b.disabled = false; b.textContent = '場所をさがす';
+    if (!r.ok) throw new Error(r.error);
+    if (r.duplicate) showDup(r.duplicate);
+    if (r.candidates && r.candidates.length) {
+      var c = r.candidates[0];
+      setLocation(c.lat, c.lng, c.address, r.candidates.length > 1 ? 'この場所でいい？ ちがうときはピンをドラッグ（地図タップでも動くよ）' : null);
+      return true;
+    }
+    var c0 = map.getCenter();
+    setLocation(c0.lat, c0.lng, '', '見つからなかったよ。ピンを動かして場所を決めてね');
+    return true;
+  }).catch(function () {
+    b.disabled = false; b.textContent = '場所をさがす';
+    err.textContent = 'つながらなかったよ。もう一度ためしてね'; err.hidden = false; return false;
+  });
+}
+function save() {
+  if (A.saving) return;
+  var name = $('#f-name').value.trim(), err = $('#add-err'); err.hidden = true;
+  if (!name) { err.textContent = '店名を入れてね'; err.hidden = false; $('#f-name').focus(); return; }
+  if (A.lat == null) {
+    find().then(function (ok) { if (ok && !A.force && $('#dup-warn').hidden) { err.textContent = '場所を確認して、もう一度おしてね'; err.hidden = false; } });
+    return;
+  }
+  A.saving = true;
+  var btn = $('#btn-save'); btn.disabled = true; btn.textContent = '追加してるよ…';
+  call('add', {
+    url: $('#f-url').value.trim(), name: name, area: $('#f-area').value.trim(), address: A.address,
+    lat: A.lat, lng: A.lng, tag: A.tag, temp: A.temp, memo: $('#f-memo').value.trim(), force: A.force
+  }).then(function (r) {
+    A.saving = false;
+    if (!r.ok && r.error === 'duplicate') { btn.disabled = false; btn.textContent = S.names[other()] + 'に知らせて追加'; showDup(r.duplicate); return; }
+    if (!r.ok) throw new Error(r.error);
+    btn.textContent = '追加したよ';
+    S.places.push(r.place); S.firstPins = false; renderAll(); burst();
+    setTimeout(function () {
+      closeSheet(); showView('map'); select(r.place.id); fitOne(r.place);
+      toast(S.names[other()] + 'に通知したよ');
+    }, 700);
+  }).catch(function () {
+    A.saving = false; btn.disabled = false; btn.textContent = S.names[other()] + 'に知らせて追加';
+    err.textContent = '追加できなかったよ。もう一度ためしてね'; err.hidden = false;
+  });
+}
+function fitOne(p) { map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15), { animate: true }); }
+
+/* ---------- mock api (動作確認用: #t=mock-w&api=mock) ---------- */
+function mockLoad() {
+  var j = lsGet('fl.mock');
+  if (j) { try { return JSON.parse(j); } catch (e) {} }
+  var seed = [
+    ['珈琲 まるい', '世田谷区', 35.6612, 139.6695, 'want', 'w', 2, 3, '食べログ'],
+    ['ビストロ ことり', '下北沢', 35.6609, 139.6683, 'again', 'k', 3, 1, 'Instagram'],
+    ['うどん つむぎ', '三軒茶屋', 35.6437, 139.6702, 'went', 'w', 2, 2, '食べログ'],
+    ['焼き菓子 ぽかぽか', '代田', 35.6575, 139.6623, 'want', 'k', 0, 2, 'Instagram'],
+    ['イタリアン ミモザ', '池ノ上', 35.6656, 139.6747, 'want', 'w', 1, 0, 'ぐるなび'],
+    ['ラーメン ひなた', '東北沢', 35.6667, 139.6600, 'went', 'k', 1, 1, '食べログ'],
+    ['パン屋 くるみ', '梅ヶ丘', 35.6628, 139.6459, 'again', 'w', 3, 3, 'Instagram']
+  ];
+  return seed.map(function (s, i) {
+    return { id: 'm' + i, url: 'https://example.com/' + i, source: s[8], name: s[0], area: s[1], address: '', lat: s[2], lng: s[3], tag: s[4], by: s[5],
+      addedAt: '2026-11-2' + i + ' 12:00', wentAt: '', temp: { w: s[6], k: s[7] }, mutual: s[6] >= 1 && s[7] >= 1, memo: '' };
+  });
+}
+function mockSave(a) { lsSet('fl.mock', JSON.stringify(a)); }
+function mockCall(action, d) {
+  return new Promise(function (resolve) {
+    setTimeout(function () {
+      var me = S.token === 'mock-k' ? 'k' : 'w', names = { w: 'はるか', k: 'かれ' }, a = mockLoad();
+      var f = function (id) { return a.filter(function (p) { return p.id === id; })[0]; };
+      if (action === 'list') return resolve({ ok: true, me: me, names: names, places: a });
+      if (action === 'search') {
+        var dup = a.filter(function (p) { return p.name.replace(/\s/g, '') === String(d.name).replace(/\s/g, ''); })[0];
+        return resolve({ ok: true, duplicate: dup || null, candidates: d.name === 'なし' ? [] : [{ address: '東京都世田谷区代沢', lat: 35.6620, lng: 139.6680 }] });
+      }
+      if (action === 'add') {
+        var dp = a.filter(function (p) { return p.name.replace(/\s/g, '') === String(d.name).replace(/\s/g, ''); })[0];
+        if (dp && !d.force) return resolve({ ok: false, error: 'duplicate', duplicate: dp });
+        var t = { w: 0, k: 0 }; t[me] = d.temp || 0;
+        var np = { id: 'm' + Date.now(), url: d.url, source: detectSource(d.url), name: d.name, area: d.area, address: d.address, lat: d.lat, lng: d.lng, tag: d.tag, by: me, addedAt: new Date().toISOString().slice(0, 16).replace('T', ' '), wentAt: '', temp: t, mutual: false, memo: d.memo };
+        a.push(np); mockSave(a); return resolve({ ok: true, place: np });
+      }
+      var p = f(d.id); if (!p) return resolve({ ok: false, error: 'not_found' });
+      if (action === 'setTag') { p.tag = d.tag; }
+      if (action === 'setTemp') { var was = p.mutual; p.temp[me] = d.temp; p.mutual = p.temp.w >= 1 && p.temp.k >= 1; mockSave(a); return resolve({ ok: true, mutualNow: !was && p.mutual, place: p }); }
+      mockSave(a); resolve({ ok: true, place: p });
+    }, 250);
+  });
+}
+
+boot();

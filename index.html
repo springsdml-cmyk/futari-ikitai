@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFF0F3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ふたりのいきたい">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>ふたりのいきたい</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" hidden>
+  <header class="top">
+    <div class="who" id="who"></div>
+    <div class="counts" id="counts"></div>
+  </header>
+
+  <main>
+    <section id="view-map" class="view">
+      <div id="map" aria-label="地図"></div>
+      <button class="fab" id="fab-map" type="button" aria-label="場所を追加">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+        <span>追加</span>
+      </button>
+    </section>
+
+    <section id="view-list" class="view" hidden>
+      <div class="filters" id="filters" role="tablist"></div>
+      <div class="list-tools">
+        <button class="chip" id="sort-near" type="button">近い順</button>
+        <button class="chip" id="only-mutual" type="button" aria-pressed="false">両想いだけ</button>
+      </div>
+      <ul id="list" class="cards"></ul>
+      <p id="empty" class="empty" hidden></p>
+      <button class="fab" id="fab-list" type="button" aria-label="場所を追加">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+        <span>追加</span>
+      </button>
+    </section>
+  </main>
+
+  <aside id="card" class="place-card" hidden aria-live="polite"></aside>
+
+  <nav class="tabbar">
+    <button type="button" class="tab on" data-view="map">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg>
+      <span>マップ</span>
+    </button>
+    <button type="button" class="tab" data-view="list">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11M8 12h11M8 17h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4.5" cy="7" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="17" r="1.4" fill="currentColor"/></svg>
+      <span>リスト</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 追加シート -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-back" data-close></div>
+  <form class="sheet-body" id="add-form" novalidate>
+    <div class="sheet-head">
+      <h2>行きたい場所を入れる</h2>
+      <button type="button" class="x" data-close aria-label="閉じる">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <label class="field">
+      <span>URL</span>
+      <div class="url-row">
+        <input id="f-url" type="url" inputmode="url" autocomplete="off" placeholder="食べログ・ぐるなび・Instagramなど">
+        <span class="src-chip" id="src-chip" hidden></span>
+      </div>
+    </label>
+    <div class="row2">
+      <label class="field"><span>店名</span><input id="f-name" type="text" autocomplete="off" required></label>
+      <label class="field"><span>エリア</span><input id="f-area" type="text" autocomplete="off" placeholder="例：下北沢"></label>
+    </div>
+    <button type="button" class="btn ghost" id="btn-find">場所をさがす</button>
+
+    <div class="mini-wrap" id="mini-wrap" hidden>
+      <div id="mini" aria-label="場所の確認"></div>
+      <p class="mini-note" id="mini-note"></p>
+    </div>
+
+    <div class="warn" id="dup-warn" hidden></div>
+
+    <fieldset class="field">
+      <legend>タグ</legend>
+      <div class="pills" id="tag-pills"></div>
+    </fieldset>
+    <div class="field">
+      <span id="heart-label">行きたい度</span>
+      <div class="hearts" id="add-hearts" role="group" aria-labelledby="heart-label"></div>
+    </div>
+    <label class="field"><span>ひとこと</span><input id="f-memo" type="text" autocomplete="off" maxlength="60"></label>
+
+    <p class="err" id="add-err" role="alert" hidden></p>
+    <button type="submit" class="btn primary" id="btn-save">かれに知らせて追加</button>
+  </form>
+</div>
+
+<!-- 初回：合言葉がないとき -->
+<div id="gate" class="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-mascots"></div>
+    <h1>ふたりのいきたい</h1>
+    <p>わたし用・かれ用のリンクから開いてね。一度開くと、この端末に覚えるよ。</p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="burst" class="burst" aria-hidden="true"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
