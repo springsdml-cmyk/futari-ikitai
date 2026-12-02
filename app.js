@@ -246,7 +246,7 @@ function pinShape(theme, fill, mutual, tag) {
   var dot = function (stroke) { return '<circle cx="20" cy="18" r="5.5" fill="#fff"' + (stroke ? ' style="stroke:var(--ink)" stroke-width="2"' : '') + '/>'; };
   var center = mutual ? heart(9.6, 6.6, .85) : (pinMark(theme, tag, 20, 18, 7.4) || null);
   if (theme === 'ribbon') {
-    var bowp = '<g style="stroke:var(--ink)" stroke-width="1.8" stroke-linejoin="round"><path d="M20 5C15 0 9 0 9.5 4.5S16 8 20 5zM20 5C25 0 31 0 30.5 4.5S24 8 20 5z" fill="#FFE3E8"/><circle cx="20" cy="5" r="2.2" fill="var(--ink)"/></g>';
+    var bowp = '<g transform="translate(20 3.5) scale(.4) translate(-30 -17)" style="stroke:var(--ink)" stroke-width="4" stroke-linejoin="round"><path d="M30 17C25 7 15 3 8 5 2 7 2 17 7 22 13 27 24 24 30 17zM30 17C35 7 45 3 52 5 58 7 58 17 53 22 47 27 36 24 30 17z" fill="#FFE3E8"/><rect x="25.5" y="11.5" width="9" height="11" rx="4" style="fill:var(--ink)"/></g>';
     return '<path d="' + d + '" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="' + d + '" ' + f + ' stroke-width="2.5" stroke-linejoin="round"/>' + (center || dot(false)) + bowp;
   }
   if (theme === 'retro') {
@@ -498,7 +498,7 @@ var BURST_KINDS = { std: ['heart'], cherry: ['heart', 'dot'], ribbon: ['bow', 'h
 var BURST_COLORS = ['var(--pin-want)', 'var(--pin-went)', 'var(--pin-again)', 'var(--heart)'];
 function burstPiece(kind, color) {
   var st = 'style="fill:' + color + ';stroke:var(--ink)" stroke-width="2" stroke-linejoin="round"';
-  var d = { bow: '<path d="M12 12L7 21l3-1 2 3zM12 12l5 9-3-1-2 3z" ' + st + '/><path d="M12 12C8 4 2 4 1 8s5 6 11 4zM12 12c4-8 10-8 11-4s-5 6-11 4z" ' + st + '/>', heart: '<path d="' + HEART_PATH + '" ' + st + '/>', dot: '<circle cx="12" cy="12" r="8" ' + st + '/>',
+  var d = { bow: '<g transform="translate(12 12) scale(.4) translate(-30 -20)" style="fill:' + color + ';stroke:var(--ink)" stroke-width="4.5" stroke-linejoin="round"><path d="M28 18L13.3 34.4 19.3 33.7 20.7 39.6 31 20zM32 18L46.7 34.4 40.7 33.7 39.3 39.6 29 20z"/><path d="M30 17C25 7 15 3 8 5 2 7 2 17 7 22 13 27 24 24 30 17zM30 17C35 7 45 3 52 5 58 7 58 17 53 22 47 27 36 24 30 17z"/><rect x="25.5" y="11.5" width="9" height="11" rx="4"/></g>', heart: '<path d="' + HEART_PATH + '" ' + st + '/>', dot: '<circle cx="12" cy="12" r="8" ' + st + '/>',
     square: '<rect x="5" y="5" width="14" height="14" ' + st + '/>', diamond: '<path d="M12 2l9 10-9 10-9-10z" ' + st + '/>',
     spark: '<path d="M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C7 11 11 7 12 1z" ' + st + '/>' }[kind];
   return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">' + d + '</svg>';
