@@ -582,24 +582,36 @@ function applyTheme(key) {
 }
 function loadTheme() { applyTheme(lsGet('fl.theme') || 'std'); }
 function themeThumb(t) {
+  var P = PALETTES[t.key];
   function drop(x, y, fill, heart) {
     var d = 'M18 46C18 46 3 31 3 17a15 15 0 0 1 30 0c0 14-15 29-15 29z';
     var c = heart ? '<path d="' + HEART_PATH + '" transform="translate(8.4 7.2) scale(.8)" fill="#fff"/>' : '<circle cx="18" cy="17" r="5.5" fill="#fff"/>';
-    return '<g transform="translate(' + (x - 12.6) + ' ' + (y - 32.2) + ') scale(.7)"><path d="' + d + '" fill="' + fill + '" stroke="' + t.ink + '" stroke-width="3" stroke-linejoin="round"/>' + c + '</g>';
+    return '<g transform="translate(' + (x - 18) + ' ' + (y - 46) + ')"><path d="' + d + '" style="fill:' + fill + ';stroke:var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>' + c + '</g>';
   }
-  var deco = '';
-  if (t.deco === 'band') deco = '<div class="tt-band" style="background:' + t.acc + '"></div><div class="tt-band b" style="background:#FF6F7D"></div>';
-  if (t.deco === 'win') deco = '<div class="tt-win" style="background:' + t.acc + ';border-color:' + t.ink + '"></div>';
-  if (t.deco === 'pill' || t.deco === 'band') deco += '<div class="tt-pill" style="border-color:' + t.ink + '"></div>';
-  var nav = '<div class="tt-nav" style="background:' + (t.deco === 'band' ? '#fff' : t.ink) + '"></div>';
-  return '<div class="tt" style="border-color:' + t.ink + '"><div class="tt-bg' + (t.grid ? ' grid' : '') + '" style="background-color:' + t.bg + '"></div>' + deco +
-    '<svg viewBox="0 0 150 100" aria-hidden="true">' + drop(40, 64, t.pins[0], true) + drop(82, 52, t.pins[1], false) + drop(112, 70, t.pins[2], false) + '</svg>' + nav + '</div>';
+  var blocks = '';
+  var xs = [0, 100, 210, 300, 390], ys = [0, 90, 190, 290, 400];
+  for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) {
+    var col = (i === 2 && j === 0) || (i === 1 && j === 2) ? P.green : P.landuse;
+    blocks += '<rect x="' + (xs[i] + 6) + '" y="' + (ys[j] + 6) + '" width="' + (xs[i + 1] - xs[i] - 12) + '" height="' + (ys[j + 1] - ys[j] - 12) + '" rx="12" fill="' + col + '"/>';
+  }
+  blocks += '<path d="M-10 330C100 290 220 360 400 300L400 340C220 400 100 330 -10 370Z" fill="' + P.water + '"/>';
+  var map = '<svg class="tt-map" viewBox="0 0 390 424" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="390" height="424" fill="' + P.road + '"/>' + blocks +
+    drop(110, 150, 'var(--pin-want)', true) + drop(250, 110, 'var(--pin-went)', false) + drop(300, 230, 'var(--pin-again)', false) + drop(70, 260, 'var(--pin-went)', false) + '</svg>';
+  var cnt = '<div class="tt-cnt"><span><b style="background:var(--pin-want)"></b>3</span><span><b style="background:var(--pin-went)"></b>2</span><span><b style="background:var(--pin-again)"></b>2</span></div>';
+  return '<span class="tt" data-theme="' + t.key + '"><span class="tt-in">' + map +
+    '<span class="tt-top"><span class="tt-who"><i></i>はるか</span>' + cnt + '</span>' +
+    '<span class="tt-card">珈琲 まるい<em>両想い</em></span>' +
+    '<span class="tt-tabs"><span class="on">マップ</span><span>リスト</span></span></span></span>';
+}
+function fitThumbs() {
+  $$('.tt').forEach(function (el) { el.style.setProperty('--k', (el.clientWidth - 5) / 390); });
 }
 var saved = 'std', pick = 'std';
 function openSettings() {
   saved = lsGet('fl.theme') || 'std'; pick = saved;
   renderThemeGrid();
   $('#settings').hidden = false;
+  fitThumbs();
 }
 function renderThemeGrid() {
   $('#theme-grid').innerHTML = THEME_LIST.map(function (t) {
@@ -608,6 +620,7 @@ function renderThemeGrid() {
       (on ? '<span class="theme-check"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') +
       themeThumb(t) + '<span class="theme-name">' + t.name + '</span></button>';
   }).join('');
+  fitThumbs();
 }
 function closeSettings(revert) {
   if (revert) applyTheme(saved);

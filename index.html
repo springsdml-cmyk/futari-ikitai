@@ -14,15 +14,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=6">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=7">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="app" hidden>
   <header class="top">
     <div class="who" id="who"></div>
     <div class="counts" id="counts"></div>
-    <button class="gear" id="btn-gear" type="button" aria-label="きせかえ（設定）"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <button class="gear" id="btn-gear" type="button" aria-label="設定（きせかえ）"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </header>
 
   <main>
@@ -30,7 +30,7 @@
       <div id="map" aria-label="地図"></div>
       <form class="addr" id="addr-form" role="search">
         <input id="addr-q" type="text" autocomplete="off" enterkeyhint="search" placeholder="住所や駅名で地図をさがす" aria-label="住所や駅名で地図をさがす">
-        <button class="go" id="addr-go" type="submit" aria-label="さがす"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M15.2 15.2L20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+        <button class="go" id="addr-go" type="submit" aria-label="さがす"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M15.2 15.2L20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
       </form>
       <div class="zoom">
         <button type="button" id="zoom-in" aria-label="拡大"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>
@@ -139,7 +139,7 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="burst" class="burst" aria-hidden="true"></div>
 
-<script src="vendor/maplibre-gl.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="vendor/maplibre-gl.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
