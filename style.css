@@ -40,7 +40,7 @@ main{flex:1;position:relative;min-height:0}
 #map{position:absolute;inset:0}
 #view-list{overflow-y:auto;padding:0 var(--s2) calc(var(--tab-h) + env(safe-area-inset-bottom) + 96px)}
 .leaflet-container{background:#FFE4EB;font-family:inherit}
-.leaflet-tile-pane{filter:sepia(.35) saturate(1.4) hue-rotate(-18deg) brightness(1.03)}
+.leaflet-tile-pane{filter:grayscale(1) contrast(.45) brightness(1.35) sepia(.8) hue-rotate(300deg) saturate(2.2)}
 .leaflet-control-attribution{font-size:10px!important;background:rgba(255,255,255,.8)!important}
 .leaflet-control-zoom{display:none}
 
