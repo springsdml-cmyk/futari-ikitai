@@ -14,6 +14,9 @@ var SOURCES = [
   ['tiktok.com', 'TikTok'], ['youtube.com', 'YouTube'], ['youtu.be', 'YouTube']
 ];
 
+var TILE_URL = 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png';
+var TILE_ATTR = '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>';
+
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 function esc(s) {
@@ -105,10 +108,7 @@ function avatar(who) { return '<span class="avatar ' + who + '">' + avatarSvg(wh
 var map, layer, markers = {}, meMarker;
 function initMap() {
   map = L.map('map', { zoomControl: false, attributionControl: true }).setView([35.6595, 139.67], 13);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains: 'abcd',
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
-  }).addTo(map);
+  L.tileLayer(TILE_URL, { maxZoom: 18, attribution: TILE_ATTR }).addTo(map);
   layer = L.layerGroup().addTo(map);
   map.on('click', function () { select(null); });
 }
@@ -376,7 +376,7 @@ function setLocation(lat, lng, address, note) {
   $('#mini-wrap').hidden = false;
   if (!A.mini) {
     A.mini = L.map('mini', { zoomControl: false, attributionControl: false, dragging: true }).setView([lat, lng], 16);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd' }).addTo(A.mini);
+    L.tileLayer(TILE_URL, { maxZoom: 18 }).addTo(A.mini);
     A.mini.on('click', function (e) { moveMini(e.latlng.lat, e.latlng.lng); });
     A.miniMarker = L.marker([lat, lng], { draggable: true, icon: L.divIcon({ className: '', html: pinHtml({ tag: 'want', mutual: false }, true, 0, true), iconSize: [40, 48], iconAnchor: [20, 46] }) }).addTo(A.mini);
     A.miniMarker.on('dragend', function () { var ll = A.miniMarker.getLatLng(); A.lat = ll.lat; A.lng = ll.lng; A.address = ''; });
