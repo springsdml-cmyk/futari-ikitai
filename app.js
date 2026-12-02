@@ -55,6 +55,7 @@ var RASTER_STYLE = { version: 8, sources: { gsi: { type: 'raster', tiles: ['http
 var PALETTES = {
   std:    { land: '#FFF1F4', landuse: '#FFE9EF', water: '#CFE7F7', green: '#D8F1DC', building: '#FFDDE6', road: '#FFFFFF', casing: '#FFC6D6', rail: '#F2B5C8', border: '#EDBBCB', text: '#8A5A66', halo: '#FFF8FA' },
   retro:  { land: '#FFFFFF', landuse: '#FFD9E3', water: '#CFE5F5', green: '#CDEBD3', building: '#FFC9D8', road: '#FFFFFF', casing: '#F2A9BF', rail: '#F2A9BF', border: '#E7B3C3', text: '#6B5A7A', halo: '#FFFFFF' },
+  ribbon: { land: '#FFF9F6', landuse: '#FFE4EA', water: '#D3E6F7', green: '#E6F0DA', building: '#FFD3DC', road: '#FFFFFF', casing: '#F0A3B5', rail: '#F0A3B5', border: '#EBB5C1', text: '#8A3E50', halo: '#FFF9F6' },
   cherry: { land: '#FFFDF8', landuse: '#FFE0E6', water: '#CFE3F5', green: '#D5EDD8', building: '#FFD0D8', road: '#FFFFFF', casing: '#F1A6B8', rail: '#F1A6B8', border: '#EDBBC6', text: '#8A5563', halo: '#FFFDF8' },
   puni:   { land: '#FFFFFF', landuse: '#E6E3FA', water: '#CFE0FA', green: '#D3F0E0', building: '#DCD8F7', road: '#FFFFFF', casing: '#B6B0EE', rail: '#B6B0EE', border: '#C9C4F2', text: '#6A6592', halo: '#FFFFFF' },
   pop:    { land: '#FFFFFF', landuse: '#E9F7F8', water: '#CDEAFB', green: '#D3F0E0', building: '#D6F0F2', road: '#FFFFFF', casing: '#9FD8DB', rail: '#9FD8DB', border: '#B5E3E5', text: '#4F7480', halo: '#FFFFFF' },
@@ -99,6 +100,7 @@ function ng(msg) { return msg + '（' + (S.api ? '…' + S.api.slice(-4) + ' ' :
 function boot() {
   var h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
   var t = h.get('t') || q.get('t'), api = h.get('api') || q.get('api');
+  S.pendingAdd = h.get('add') || q.get('add') || '';
   if (t && api) {
     lsSet('fl.t', t); lsSet('fl.api', api);
     // ホーム画面に追加したときも合言葉が残るよう、アドレスの ? のほうに入れておく
@@ -113,7 +115,7 @@ function boot() {
   if (cached) { try { var c = JSON.parse(cached); S.places = c.places || []; S.me = c.me || 'w'; S.names = c.names || S.names; } catch (e) {} }
   $('#app').hidden = false;
   loadTheme(); initMap(); bind(); renderAll();
-  refresh(true);
+  refresh(true).then(runPendingAdd);
   setInterval(function () { if (!document.hidden) refresh(false); }, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(false); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
@@ -243,6 +245,10 @@ function pinShape(theme, fill, mutual, tag) {
   var d = theme === 'puni' ? PIN_PUNI : PIN_D;
   var dot = function (stroke) { return '<circle cx="20" cy="18" r="5.5" fill="#fff"' + (stroke ? ' style="stroke:var(--ink)" stroke-width="2"' : '') + '/>'; };
   var center = mutual ? heart(9.6, 6.6, .85) : (pinMark(theme, tag, 20, 18, 7.4) || null);
+  if (theme === 'ribbon') {
+    var bowp = '<g style="stroke:var(--ink)" stroke-width="1.8" stroke-linejoin="round"><path d="M20 5C15 0 9 0 9.5 4.5S16 8 20 5zM20 5C25 0 31 0 30.5 4.5S24 8 20 5z" fill="#FFE3E8"/><circle cx="20" cy="5" r="2.2" fill="var(--ink)"/></g>';
+    return '<path d="' + d + '" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="' + d + '" ' + f + ' stroke-width="2.5" stroke-linejoin="round"/>' + (center || dot(false)) + bowp;
+  }
   if (theme === 'retro') {
     return '<path d="' + d + '" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="' + d + '" ' + f + ' stroke-width="2.5" stroke-linejoin="round"/>' + (center || dot(true));
   }
@@ -488,11 +494,11 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 2600);
 }
 function hideToast() { $('#toast').hidden = true; }
-var BURST_KINDS = { std: ['heart'], cherry: ['heart', 'dot'], retro: ['square', 'spark'], puni: ['dot', 'heart'], pop: ['spark', 'dot'], cool: ['diamond', 'spark'] };
+var BURST_KINDS = { std: ['heart'], cherry: ['heart', 'dot'], ribbon: ['bow', 'heart'], retro: ['square', 'spark'], puni: ['dot', 'heart'], pop: ['spark', 'dot'], cool: ['diamond', 'spark'] };
 var BURST_COLORS = ['var(--pin-want)', 'var(--pin-went)', 'var(--pin-again)', 'var(--heart)'];
 function burstPiece(kind, color) {
   var st = 'style="fill:' + color + ';stroke:var(--ink)" stroke-width="2" stroke-linejoin="round"';
-  var d = { heart: '<path d="' + HEART_PATH + '" ' + st + '/>', dot: '<circle cx="12" cy="12" r="8" ' + st + '/>',
+  var d = { bow: '<path d="M12 12L7 21l3-1 2 3zM12 12l5 9-3-1-2 3z" ' + st + '/><path d="M12 12C8 4 2 4 1 8s5 6 11 4zM12 12c4-8 10-8 11-4s-5 6-11 4z" ' + st + '/>', heart: '<path d="' + HEART_PATH + '" ' + st + '/>', dot: '<circle cx="12" cy="12" r="8" ' + st + '/>',
     square: '<rect x="5" y="5" width="14" height="14" ' + st + '/>', diamond: '<path d="M12 2l9 10-9 10-9-10z" ' + st + '/>',
     spark: '<path d="M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11C7 11 11 7 12 1z" ' + st + '/>' }[kind];
   return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">' + d + '</svg>';
@@ -531,16 +537,54 @@ function initSheet() {
     var s = detectSource(this.value), c = $('#src-chip');
     c.hidden = !s; c.textContent = s;
     A.force = false; $('#dup-warn').hidden = true;
+    var v = this.value;
+    clearTimeout(urlTimer);
+    if (READABLE.test(v) && v !== lastResolved) urlTimer = setTimeout(function () { lastResolved = v; autoFill(v); }, 500);
   });
   $('#f-name').addEventListener('input', function () { A.force = false; $('#dup-warn').hidden = true; });
   $('#btn-find').addEventListener('click', function () { find(); });
   $('#add-form').addEventListener('submit', function (e) { e.preventDefault(); save(); });
   $$('[data-close]', $('#sheet')).forEach(function (b) { b.addEventListener('click', closeSheet); });
 }
+/* ---------- 共有リンクから名前と場所を自動入力 ---------- */
+var urlTimer = null, lastResolved = '', resolveSeq = 0, READABLE = /(maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.google\.|maps\.apple\.com|tabelog\.com|gnavi\.co\.jp|hotpepper\.jp)/i;
+function areaFromAddress(a) {
+  var m = /(?:都|道|府|県)([^\s0-9０-９\-－、,]+?[区市町村])/.exec(a || '');
+  return m ? m[1] : '';
+}
+function setResolveNote(msg) { var n = $('#resolve-note'); n.hidden = !msg; n.textContent = msg || ''; }
+function autoFill(text) {
+  var seq = ++resolveSeq;
+  setResolveNote('リンクから名前と場所をさがしてるよ…');
+  return call('resolve', { text: text }).then(function (r) {
+    if (seq !== resolveSeq) return;
+    if (!r.ok) throw new Error(r.error);
+    if (!r.found) return setResolveNote('読み取れなかったよ。店名を入れてね');
+    if (r.url && /^https?:/.test(r.url)) { $('#f-url').value = r.url; var s = detectSource(r.url), c = $('#src-chip'); c.hidden = !s; c.textContent = s; }
+    if (r.name && !$('#f-name').value.trim()) $('#f-name').value = r.name;
+    var ar = areaFromAddress(r.address);
+    if (ar && !$('#f-area').value.trim()) $('#f-area').value = ar;
+    if (r.lat != null && r.lng != null && A.lat == null) {
+      setLocation(r.lat, r.lng, r.address, 'リンクの場所だよ。ちがうときはピンをドラッグ');
+      setResolveNote('名前と場所を入れたよ。まちがってたら直してね');
+    } else if (r.name) setResolveNote('名前だけ入ったよ。「場所をさがす」でピンを出してね');
+    else setResolveNote('読み取れなかったよ。店名を入れてね');
+  }).catch(function () { if (seq === resolveSeq) setResolveNote('読み取れなかったよ。店名を入れてね'); });
+}
+function runPendingAdd() {
+  var text = S.pendingAdd; S.pendingAdd = '';
+  if (!text) return;
+  try { text = decodeURIComponent(text); } catch (e) {}
+  openSheet();
+  var m = /https?:\/\/[^\s<>"'）)」]+/.exec(text);
+  if (m) { $('#f-url').value = m[0]; var s = detectSource(m[0]), c = $('#src-chip'); c.hidden = !s; c.textContent = s; }
+  if (m && READABLE.test(m[0])) autoFill(text);
+  else if (m) setResolveNote('店名を入れて「場所をさがす」をおしてね');
+}
 function openSheet() {
   A = { tag: 'want', temp: 1, lat: null, lng: null, address: '', force: false, saving: false, mini: A.mini, miniMarker: A.miniMarker };
   $('#add-form').reset(); $('#src-chip').hidden = true; $('#dup-warn').hidden = true; $('#add-err').hidden = true;
-  $('#mini-wrap').hidden = true; $('#btn-save').disabled = false; $('#btn-save').textContent = S.names[other()] + 'に知らせて追加';
+  $('#mini-wrap').hidden = true; setResolveNote(''); resolveSeq++; lastResolved = ''; $('#btn-save').disabled = false; $('#btn-save').textContent = S.names[other()] + 'に知らせて追加';
   $('#heart-label').textContent = '行きたい度';
   renderAddControls();
   $('#sheet').hidden = false;
@@ -652,6 +696,11 @@ function mockCall(action, d) {
         var dup = a.filter(function (p) { return p.name.replace(/\s/g, '') === String(d.name).replace(/\s/g, ''); })[0];
         return resolve({ ok: true, duplicate: dup || null, candidates: d.name === 'なし' ? [] : [{ address: '東京都世田谷区代沢', lat: 35.6620, lng: 139.6680 }] });
       }
+      if (action === 'resolve') {
+        var t = String(d.text || ''), u = (/https?:\/\/[^\s]+/.exec(t) || [''])[0];
+        if (!u) return resolve({ ok: true, found: false });
+        return resolve({ ok: true, found: true, url: u, source: 'Googleマップ', name: 'テスト カフェ', lat: 35.6634, lng: 139.6671, address: '日本、東京都世田谷区代沢5丁目' });
+      }
       if (action === 'add') {
         var dp = a.filter(function (p) { return p.name.replace(/\s/g, '') === String(d.name).replace(/\s/g, ''); })[0];
         if (dp && !d.force) return resolve({ ok: false, error: 'duplicate', duplicate: dp });
@@ -676,6 +725,7 @@ var THEME_LIST = [
   { key: 'retro',  name: 'レトロPC',   bg: '#FFF4F1', ink: '#3A2A4D', pins: ['#FF8FB1', '#7FCB93', '#F5C33B'], deco: 'win',  acc: '#7FB0D5', grid: true },
   { key: 'cherry', name: 'さくらんぼ', bg: '#FFF8F0', ink: '#5A2433', pins: ['#C8344D', '#6FA6D8', '#F5C26B'], deco: 'pill', acc: '#C8344D', grid: true },
   { key: 'puni',   name: 'ぷにメモ',   bg: '#EEF0FD', ink: '#3F3A66', pins: ['#FF8FB1', '#8EA2EA', '#F5C33B'], deco: 'pill', acc: '#FFB3CB', grid: true },
+  { key: 'ribbon', name: 'リボン',     bg: '#FFF6F3', ink: '#6B1424', pins: ['#C21F32', '#F4A0B5', '#7B2D4E'], deco: 'pill', acc: '#F7B7C4', grid: true },
   { key: 'pop',    name: 'ポップ',     bg: '#FFFFFF', ink: '#0F4C5C', pins: ['#FF6F7D', '#2DB8BD', '#0F4C5C'], deco: 'band', acc: '#3FD0D4', grid: false },
   { key: 'cool',   name: 'クール',     bg: '#DCEBFA', ink: '#1F3A93', pins: ['#FF6B3D', '#2F5DD8', '#12805C'], deco: 'pill', acc: '#2F5DD8', grid: true }
 ];
@@ -683,7 +733,7 @@ function applyTheme(key) {
   if (!PALETTES[key]) key = 'std';
   curTheme = key;
   document.documentElement.setAttribute('data-theme', key);
-  var tc = { std: '#FFF0F3', retro: '#FFF4F1', cherry: '#FFF8F0', puni: '#EEF0FD', pop: '#3FD0D4', cool: '#DCEBFA' }[key];
+  var tc = { std: '#FFF0F3', retro: '#FFF4F1', cherry: '#FFF8F0', ribbon: '#FFF6F3', puni: '#EEF0FD', pop: '#3FD0D4', cool: '#DCEBFA' }[key];
   var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', tc);
   [typeof map !== 'undefined' ? map : null, A && A.mini].forEach(function (mm) { if (mm) { try { applyCute(mm); } catch (e) {} } });
   if (typeof renderAll === 'function' && S.token) { try { renderTop(); renderPins(); renderCard(); } catch (e) {} }

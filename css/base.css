@@ -134,7 +134,7 @@ input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .row2{display:grid;grid-template-columns:3fr 2fr;gap:var(--s1)}
 .url-row{position:relative}
-.url-row input{padding-right:104px}
+.url-row input{padding-right:124px}
 .src-chip{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--again);border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-size:12px;font-weight:900;animation:pop 320ms var(--pop) both}
 .mini-wrap{display:grid;gap:6px}
 #mini{height:180px;border:var(--line);border-radius:20px;overflow:hidden}

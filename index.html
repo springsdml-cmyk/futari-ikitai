@@ -14,14 +14,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=13">
-<link rel="stylesheet" href="css/base.css?v=13">
-<link rel="stylesheet" href="css/themes/std.css?v=13">
-<link rel="stylesheet" href="css/themes/retro.css?v=13">
-<link rel="stylesheet" href="css/themes/cherry.css?v=13">
-<link rel="stylesheet" href="css/themes/puni.css?v=13">
-<link rel="stylesheet" href="css/themes/pop.css?v=13">
-<link rel="stylesheet" href="css/themes/cool.css?v=13">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=14">
+<link rel="stylesheet" href="css/base.css?v=14">
+<link rel="stylesheet" href="css/themes/std.css?v=14">
+<link rel="stylesheet" href="css/themes/retro.css?v=14">
+<link rel="stylesheet" href="css/themes/cherry.css?v=14">
+<link rel="stylesheet" href="css/themes/ribbon.css?v=14">
+<link rel="stylesheet" href="css/themes/puni.css?v=14">
+<link rel="stylesheet" href="css/themes/pop.css?v=14">
+<link rel="stylesheet" href="css/themes/cool.css?v=14">
 </head>
 <body>
 <div id="app" hidden>
@@ -94,6 +95,7 @@
         <input id="f-url" type="url" inputmode="url" autocomplete="off" placeholder="食べログ・ぐるなび・Instagramなど">
         <span class="src-chip" id="src-chip" hidden></span>
       </div>
+      <p class="mini-note" id="resolve-note" role="status" hidden></p>
     </label>
     <div class="row2">
       <label class="field"><span>店名</span><input id="f-name" type="text" autocomplete="off" required></label>
@@ -145,7 +147,7 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="burst" class="burst" aria-hidden="true"></div>
 
-<script src="vendor/maplibre-gl.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="vendor/maplibre-gl.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
