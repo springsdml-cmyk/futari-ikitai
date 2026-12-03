@@ -1,0 +1,44 @@
+/* きせかえ：ポップ（このファイルだけを直せばこのデザインだけが変わる） */
+[data-theme=pop]{--bg:#FFFFFF;--dot:#FFFFFF;--ink:#0F4C5C;--muted:#4F7480;--accent:#FF9AA4;--accent-ink:#0F4C5C;--primary:#0F4C5C;--primary-ink:#fff;--heart:#FF6F7D;--focus:#0F4C5C;
+  --want:#FFD9DD;--went:#CDF3F4;--again:#D5E4E8;--pin-want:#FF6F7D;--pin-went:#2DB8BD;--pin-again:#0F4C5C;--tab-on:#0F4C5C;--tab-on-ink:#fff;--tab-off-bg:#fff;--tab-off-line:#0F4C5C;
+  --band:#3FD0D4;--tabbg:#FF6F7D;--bgimg:none;--bgsize:auto}
+html[data-theme=pop] .top .who, html[data-theme=pop] .top .count{border-color:#0F4C5C}
+[data-theme=pop]{--confetti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='100'%3E%3Cg fill='%23fff' fill-opacity='.65'%3E%3Crect x='8' y='14' width='9' height='3.5' rx='1.7' transform='rotate(35 8 14)'/%3E%3Crect x='46' y='60' width='9' height='3.5' rx='1.7' transform='rotate(-20 46 60)'/%3E%3Crect x='92' y='20' width='9' height='3.5' rx='1.7' transform='rotate(80 92 20)'/%3E%3Crect x='120' y='72' width='9' height='3.5' rx='1.7' transform='rotate(15 120 72)'/%3E%3Crect x='70' y='44' width='9' height='3.5' rx='1.7' transform='rotate(-55 70 44)'/%3E%3Crect x='24' y='84' width='9' height='3.5' rx='1.7' transform='rotate(60 24 84)'/%3E%3Crect x='132' y='30' width='9' height='3.5' rx='1.7' transform='rotate(-30 132 30)'/%3E%3C/g%3E%3C/svg%3E")}
+html[data-theme=pop] .top{background-image:var(--confetti)}
+html[data-theme=pop] .tabbar{background-image:var(--confetti)}
+html[data-theme=pop] #app .card{box-shadow:4px 4px 0 #3FD0D4}
+html[data-theme=pop] #app .place-card{box-shadow:0 5px 0 #FF6F7D}
+html[data-theme=pop] #app .card, html[data-theme=pop] #app .place-card{border-radius:22px}
+[data-theme=pop]{--f-border:0;--f-radius:0;--f-shadow:none;--ov-x:30px;--ov-top:20px}
+html[data-theme=pop] #mapframe{background:#fff}
+html[data-theme=pop] #app .place-card .pc-name{text-shadow:2px 2px 0 #3FD0D4}
+html[data-theme=pop] .btn.grow{background:var(--ink);color:#fff}
+html[data-theme=pop] .pill.on[data-tag=want]{background:#FF9AA4;color:var(--ink)}
+html[data-theme=pop] .pill.on[data-tag=went]{background:#7FE0E3;color:var(--ink)}
+html[data-theme=pop] .pill.on[data-tag=again]{background:#0F4C5C;color:#fff}
+html[data-theme=pop] .chip.on{background:var(--accent);color:var(--ink)}
+
+/* --- きせかえ画面の見本 --- */
+.tt[data-theme=pop] .tt-map{border:0;border-radius:0;box-shadow:none}
+.tt[data-theme=pop] .tt-top,.tt[data-theme=pop] .tt-tabs{background-image:var(--confetti)}
+.tt[data-theme=pop] .tt-card{box-shadow:0 5px 0 #FF6F7D;border-radius:22px}
+.tt[data-theme=pop] .tt-card em{background:#FF9AA4}
+
+/* v10: 丸アイコンのかわりに、タグの色のてん */
+html[data-theme=pop] #app .pc-ico{width:14px;height:14px;border:0;margin-right:2px}
+html[data-theme=pop] #app .pc-ico svg{display:none}
+html[data-theme=pop] #app .pc-ico[data-tag=want]{background:var(--pin-want)!important}
+html[data-theme=pop] #app .pc-ico[data-tag=went]{background:var(--pin-went)!important}
+html[data-theme=pop] #app .pc-ico[data-tag=again]{background:var(--pin-again)!important}
+html[data-theme=pop] .tabbar{border:0;border-radius:0;margin:0}
+
+/* v12 うごき：ポップは大きくバウンド */
+html[data-theme=pop] .pin.fresh.sel>svg{animation-duration:440ms;animation-timing-function:var(--pop)}
+/* v21 影の色はタグの色 */
+html[data-theme=pop] #app .card[data-tag=want]{box-shadow:4px 4px 0 #FF6F7D}
+html[data-theme=pop] #app .place-card[data-tag=want]{box-shadow:0 5px 0 #FF6F7D}
+html[data-theme=pop] #app .card[data-tag=went]{box-shadow:4px 4px 0 #3FD0D4}
+html[data-theme=pop] #app .place-card[data-tag=went]{box-shadow:0 5px 0 #3FD0D4}
+html[data-theme=pop] #app .card[data-tag=again]{box-shadow:4px 4px 0 #FFC93C}
+html[data-theme=pop] #app .place-card[data-tag=again]{box-shadow:0 5px 0 #FFC93C}
+
