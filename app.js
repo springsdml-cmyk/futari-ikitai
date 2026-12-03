@@ -343,6 +343,7 @@ function renderCard() {
   var t = TAGS[p.tag], o = other();
   el.hidden = false;
   el.setAttribute('data-title', p.name);
+  el.setAttribute('data-tag', p.tag);
   var myOn = p.temp[S.me] >= 1;
   el.innerHTML =
     '<div class="pc-top">' +
@@ -433,7 +434,7 @@ function renderList() {
   var ul = $('#list');
   ul.innerHTML = arr.map(function (p, i) {
     var t = TAGS[p.tag];
-    return '<li><button type="button" class="card' + (S.firstListRender ? '' : ' still') + '" style="--i:' + Math.min(i, 8) + '" data-id="' + esc(p.id) + '" data-title="' + esc(p.name) + '">' +
+    return '<li><button type="button" class="card' + (S.firstListRender ? '' : ' still') + '" data-tag="' + p.tag + '" style="--i:' + Math.min(i, 8) + '" data-id="' + esc(p.id) + '" data-title="' + esc(p.name) + '">' +
       '<span class="pc-ico" data-tag="' + p.tag + '" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</span>' +
       '<span class="info"><h3>' + esc(p.name) + '</h3><p class="m"><span class="tagchip">' + t.label + '</span>' + esc([p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></span>' +
       (S.near && S.pos ? '<span class="dist">' + fmtDist(p._d) + '</span>' : '') +
