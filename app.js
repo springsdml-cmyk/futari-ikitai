@@ -561,7 +561,7 @@ function autoFill(text) {
   return call('resolve', { text: text }).then(function (r) {
     if (seq !== resolveSeq) return;
     if (!r.ok) throw new Error(r.error === 'unknown_action' ? 'GASが古いみたい（新バージョンで再デプロイしてね）' : (r.message || r.error || 'error'));
-    if (!r.found) return setResolveNote('読み取れなかったよ。店名を入れてね' + (r.error ? '（' + r.error + '）' : r.dbg ? '（行き先: ' + r.dbg + '）' : ''));
+    if (!r.found) return setResolveNote('読み取れなかったよ。店名を入れてね' + (r.error ? '（' + r.error + '）' : r.dbg ? '（' + r.dbg + '）' : ''));
     if (r.url && /^https?:/.test(r.url)) { $('#f-url').value = r.url; var s = detectSource(r.url), c = $('#src-chip'); c.hidden = !s; c.textContent = s; }
     if (r.name && !$('#f-name').value.trim()) $('#f-name').value = r.name;
     var ar = areaFromAddress(r.address);
