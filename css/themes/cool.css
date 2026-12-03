@@ -4,7 +4,6 @@
   --bgimg:linear-gradient(var(--dot) 2px,transparent 2px),linear-gradient(90deg,var(--dot) 2px,transparent 2px);--bgsize:24px 24px}
 [data-theme=cool]{--r:20px}
 html[data-theme=cool] #app .card, html[data-theme=cool] #app .place-card{--card-bg:#FFF1A8}
-html[data-theme=cool] #app .cards li:nth-child(even) .card{--card-bg:#fff}
 html[data-theme=cool] .tabbar{background:#fff;position:relative}
 html[data-theme=cool] .tabbar::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px;background:radial-gradient(circle at 50% 100%,#fff 7px,transparent 7.5px) 0 0/18px 12px repeat-x}
 html[data-theme=cool] .tabbar{border-top-color:transparent}
@@ -29,3 +28,7 @@ html[data-theme=cool] #app .pc-ico[data-tag=again]{background:var(--pin-again)!i
 
 /* v12 うごき：クールは短くキビキビ */
 html[data-theme=cool] .pin.fresh.sel>svg{animation-duration:240ms}
+/* v21 台紙の色はタグの色 */
+html[data-theme=cool] #app .card[data-tag=want], html[data-theme=cool] #app .place-card[data-tag=want]{--card-bg:#FFE0D6}
+html[data-theme=cool] #app .card[data-tag=went], html[data-theme=cool] #app .place-card[data-tag=went]{--card-bg:#D6E2FB}
+html[data-theme=cool] #app .card[data-tag=again], html[data-theme=cool] #app .place-card[data-tag=again]{--card-bg:#CFF0E3}

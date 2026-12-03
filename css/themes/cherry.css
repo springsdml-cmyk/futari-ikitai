@@ -4,7 +4,6 @@
   --bgimg:repeating-linear-gradient(90deg,rgba(111,166,216,.30) 0 7px,transparent 7px 46px),repeating-linear-gradient(0deg,rgba(111,166,216,.30) 0 7px,transparent 7px 46px);--bgsize:auto}
 [data-theme=cherry]{--r:24px}
 html[data-theme=cherry] #app .card, html[data-theme=cherry] #app .place-card{--card-bg:#FFE3E6;border-color:#C8344D;box-shadow:none}
-html[data-theme=cherry] #app .cards li:nth-child(even) .card{--card-bg:#fff}
 html[data-theme=cherry] #app .card::before, html[data-theme=cherry] #app .place-card::before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:10px;background:radial-gradient(circle at 50% 100%,var(--card-bg) 6px,transparent 6.5px) 0 0/16px 10px repeat-x}
 html[data-theme=cherry] .tabbar{border-color:#C8344D}
 html[data-theme=cherry] .who, html[data-theme=cherry] .count, html[data-theme=cherry] .gear, html[data-theme=cherry] .chip, html[data-theme=cherry] .btn, html[data-theme=cherry] .fab, html[data-theme=cherry] .addr input, html[data-theme=cherry] .zoom button{box-shadow:none;border-color:#C8344D}
@@ -36,3 +35,7 @@ html[data-theme=cherry] #view-map::after{content:"";position:absolute;z-index:56
 html[data-theme=cherry] .pin.fresh.sel>svg{transform-origin:60% 20%;animation:cswing 620ms var(--ease) both}
 @keyframes cswing{0%{transform:translateY(-8px) scale(1.3) rotate(-16deg)}30%{transform:translateY(-8px) scale(1.3) rotate(11deg)}55%{transform:translateY(-8px) scale(1.3) rotate(-6deg)}80%{transform:translateY(-8px) scale(1.3) rotate(3deg)}100%{transform:translateY(-8px) scale(1.3) rotate(0)}}
 html[data-theme=cherry] #view-map::after{animation:twinkle 3.6s var(--ease) -2s infinite}
+/* v21 台紙の色はタグの色 */
+html[data-theme=cherry] #app .card[data-tag=want], html[data-theme=cherry] #app .place-card[data-tag=want]{--card-bg:#FFE3E6}
+html[data-theme=cherry] #app .card[data-tag=went], html[data-theme=cherry] #app .place-card[data-tag=went]{--card-bg:#E4F4E8}
+html[data-theme=cherry] #app .card[data-tag=again], html[data-theme=cherry] #app .place-card[data-tag=again]{--card-bg:#FFF1C9}

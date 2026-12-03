@@ -34,3 +34,11 @@ html[data-theme=pop] .tabbar{border:0;border-radius:0;margin:0}
 
 /* v12 うごき：ポップは大きくバウンド */
 html[data-theme=pop] .pin.fresh.sel>svg{animation-duration:440ms;animation-timing-function:var(--pop)}
+/* v21 影の色はタグの色 */
+html[data-theme=pop] #app .card[data-tag=want]{box-shadow:4px 4px 0 #FF6F7D}
+html[data-theme=pop] #app .place-card[data-tag=want]{box-shadow:0 5px 0 #FF6F7D}
+html[data-theme=pop] #app .card[data-tag=went]{box-shadow:4px 4px 0 #3FD0D4}
+html[data-theme=pop] #app .place-card[data-tag=went]{box-shadow:0 5px 0 #3FD0D4}
+html[data-theme=pop] #app .card[data-tag=again]{box-shadow:4px 4px 0 #FFC93C}
+html[data-theme=pop] #app .place-card[data-tag=again]{box-shadow:0 5px 0 #FFC93C}
+

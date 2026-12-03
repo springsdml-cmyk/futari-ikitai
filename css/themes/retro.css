@@ -8,10 +8,6 @@ html[data-theme=retro] #app .card{padding-top:40px}
 html[data-theme=retro] #app .place-card{padding-top:44px}
 html[data-theme=retro] #app .card::before, html[data-theme=retro] #app .place-card::before{content:"";position:absolute;left:0;right:0;top:0;height:28px;border-bottom:2.5px solid var(--ink);background:
   radial-gradient(circle at 16px 14px,#F5D76E 5px,transparent 5.5px),radial-gradient(circle at 34px 14px,#BFE3C6 5px,transparent 5.5px),radial-gradient(circle at 52px 14px,#fff 5px,transparent 5.5px),#7FB0D5}
-html[data-theme=retro] #app .cards li:nth-child(4n+2) .card::before{background:radial-gradient(circle at 16px 14px,#F5D76E 5px,transparent 5.5px),radial-gradient(circle at 34px 14px,#BFE3C6 5px,transparent 5.5px),radial-gradient(circle at 52px 14px,#fff 5px,transparent 5.5px),#FF8FB1}
-html[data-theme=retro] #app .cards li:nth-child(4n+3) .card::before{background:radial-gradient(circle at 16px 14px,#fff 5px,transparent 5.5px),radial-gradient(circle at 34px 14px,#BFE3C6 5px,transparent 5.5px),radial-gradient(circle at 52px 14px,#fff 5px,transparent 5.5px),#F5D76E}
-html[data-theme=retro] #app .cards li:nth-child(4n+4) .card::before{background:radial-gradient(circle at 16px 14px,#F5D76E 5px,transparent 5.5px),radial-gradient(circle at 34px 14px,#fff 5px,transparent 5.5px),radial-gradient(circle at 52px 14px,#fff 5px,transparent 5.5px),#BFE3C6}
-html[data-theme=retro] #app .place-card::before{background:radial-gradient(circle at 16px 14px,#F5D76E 5px,transparent 5.5px),radial-gradient(circle at 34px 14px,#BFE3C6 5px,transparent 5.5px),radial-gradient(circle at 52px 14px,#fff 5px,transparent 5.5px),#FF8FB1}
 html[data-theme=retro] .pc-close{margin-top:-4px}
 [data-theme=retro]{--f-radius:12px;--f-shadow:5px 5px 0 var(--ink);--ov-top:52px}
 html[data-theme=retro] #mapframe::before{content:"map.exe";position:absolute;left:0;right:0;top:0;height:34px;z-index:2;border-bottom:2.5px solid var(--ink);
@@ -64,3 +60,8 @@ html[data-theme=retro] .pin.fresh.sel>svg{animation:rblink 420ms steps(1,end) bo
 @keyframes rblink{0%{opacity:0}25%{opacity:1}50%{opacity:0}75%{opacity:1}100%{opacity:1}}
 html[data-theme=retro] #view-map::after{animation:twinkle 3.6s var(--ease) infinite}
 html[data-theme=retro] #view-list::after{animation:twinkle 3.6s var(--ease) -1.4s infinite}
+/* v21 バーの色はタグの色（順番では変えない） */
+html[data-theme=retro] #app .card[data-tag=want]::before, html[data-theme=retro] #app .place-card[data-tag=want]::before{background:radial-gradient(circle at 16px 14px,#F5D76E 5px,transparent 5.5px),radial-gradient(circle at 34px 14px,#BFE3C6 5px,transparent 5.5px),radial-gradient(circle at 52px 14px,#fff 5px,transparent 5.5px),#FF8FB1}
+html[data-theme=retro] #app .card[data-tag=went]::before, html[data-theme=retro] #app .place-card[data-tag=went]::before{background:radial-gradient(circle at 16px 14px,#F5D76E 5px,transparent 5.5px),radial-gradient(circle at 34px 14px,#fff 5px,transparent 5.5px),radial-gradient(circle at 52px 14px,#fff 5px,transparent 5.5px),#BFE3C6}
+html[data-theme=retro] #app .card[data-tag=again]::before, html[data-theme=retro] #app .place-card[data-tag=again]::before{background:radial-gradient(circle at 16px 14px,#fff 5px,transparent 5.5px),radial-gradient(circle at 34px 14px,#BFE3C6 5px,transparent 5.5px),radial-gradient(circle at 52px 14px,#fff 5px,transparent 5.5px),#F5D76E}
+
