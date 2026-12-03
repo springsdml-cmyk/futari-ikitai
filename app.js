@@ -559,8 +559,8 @@ function autoFill(text) {
   setResolveNote('リンクから名前と場所をさがしてるよ…');
   return call('resolve', { text: text }).then(function (r) {
     if (seq !== resolveSeq) return;
-    if (!r.ok) throw new Error(r.error);
-    if (!r.found) return setResolveNote('読み取れなかったよ。店名を入れてね');
+    if (!r.ok) throw new Error(r.error === 'unknown_action' ? 'GASが古いみたい（新バージョンで再デプロイしてね）' : (r.message || r.error || 'error'));
+    if (!r.found) return setResolveNote('読み取れなかったよ。店名を入れてね' + (r.error ? '（' + r.error + '）' : r.dbg ? '（行き先: ' + r.dbg + '）' : ''));
     if (r.url && /^https?:/.test(r.url)) { $('#f-url').value = r.url; var s = detectSource(r.url), c = $('#src-chip'); c.hidden = !s; c.textContent = s; }
     if (r.name && !$('#f-name').value.trim()) $('#f-name').value = r.name;
     var ar = areaFromAddress(r.address);
@@ -570,7 +570,7 @@ function autoFill(text) {
       setResolveNote('名前と場所を入れたよ。まちがってたら直してね');
     } else if (r.name) setResolveNote('名前だけ入ったよ。「場所をさがす」でピンを出してね');
     else setResolveNote('読み取れなかったよ。店名を入れてね');
-  }).catch(function () { if (seq === resolveSeq) setResolveNote('読み取れなかったよ。店名を入れてね'); });
+  }).catch(function (e) { if (seq === resolveSeq) setResolveNote('読み取れなかったよ。店名を入れてね（' + String(e && e.message || e).slice(0, 120) + '）'); });
 }
 function runPendingAdd() {
   var text = S.pendingAdd; S.pendingAdd = '';
