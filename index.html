@@ -14,16 +14,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=27">
-<link rel="stylesheet" href="css/base.css?v=27">
-<link rel="stylesheet" href="css/themes/std.css?v=27">
-<link rel="stylesheet" href="css/themes/retro.css?v=27">
-<link rel="stylesheet" href="css/themes/cherry.css?v=27">
-<link rel="stylesheet" href="css/themes/ribbon.css?v=27">
-<link rel="stylesheet" href="css/themes/puni.css?v=27">
-<link rel="stylesheet" href="css/themes/pop.css?v=27">
-<link rel="stylesheet" href="css/themes/cool.css?v=27">
-<link rel="stylesheet" href="css/swipe.css?v=27">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=28">
+<link rel="stylesheet" href="css/base.css?v=28">
+<link rel="stylesheet" href="css/themes/std.css?v=28">
+<link rel="stylesheet" href="css/themes/retro.css?v=28">
+<link rel="stylesheet" href="css/themes/cherry.css?v=28">
+<link rel="stylesheet" href="css/themes/ribbon.css?v=28">
+<link rel="stylesheet" href="css/themes/puni.css?v=28">
+<link rel="stylesheet" href="css/themes/pop.css?v=28">
+<link rel="stylesheet" href="css/themes/cool.css?v=28">
+<link rel="stylesheet" href="css/swipe.css?v=28">
 </head>
 <body>
 <div id="app" hidden>
@@ -90,7 +90,7 @@
   <div class="sheet-back" data-close></div>
   <form class="sheet-body" id="add-form" novalidate>
     <div class="sheet-head">
-      <h2>行きたい場所を入れる</h2>
+      <h2>いきたい場所を入れる</h2>
       <button type="button" class="x" data-close aria-label="閉じる">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
       </button>
@@ -122,7 +122,7 @@
       <div class="pills" id="tag-pills"></div>
     </fieldset>
     <div class="field">
-      <span id="heart-label">行きたい度</span>
+      <span id="heart-label">いきたい度</span>
       <div class="hearts" id="add-hearts" role="group" aria-labelledby="heart-label"></div>
     </div>
     <label class="field"><span>ひとこと</span><input id="f-memo" type="text" autocomplete="off" maxlength="60"></label>
@@ -178,10 +178,10 @@
     <button type="button" class="sw-btn no" data-ans="pass" aria-label="うーん（相手には見えない）">
       <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span>うーん</span>
     </button>
-    <button type="button" class="sw-btn yes" data-ans="2" aria-label="行きたい">
-      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span>行きたい</span>
+    <button type="button" class="sw-btn yes" data-ans="2" aria-label="いきたい">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span>いきたい</span>
     </button>
-    <button type="button" class="sw-btn super" data-ans="3" aria-label="めっちゃ行きたい">
+    <button type="button" class="sw-btn super" data-ans="3" aria-label="めっちゃいきたい">
       <svg width="30" height="28" viewBox="0 0 34 24" aria-hidden="true"><g fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path transform="translate(-1 3) scale(.62)" d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/><path transform="translate(21 3) scale(.62)" d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/><path transform="translate(10 -2) scale(.8)" d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></g></svg><span>めっちゃ</span>
     </button>
   </div>
@@ -192,7 +192,7 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="burst" class="burst" aria-hidden="true"></div>
 
-<script src="vendor/maplibre-gl.js?v=27"></script>
-<script src="app.js?v=27"></script>
+<script src="vendor/maplibre-gl.js?v=28"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>

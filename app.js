@@ -2,9 +2,9 @@
 /* ふたりのいきたい front end. 合言葉(token)とAPIのURLは、最初に開いたリンクの # から端末に保存する。 */
 
 var TAGS = {
-  want:  { label: '行きたい',    pin: 'var(--pin-want)', fill: 'var(--want)', icon: 'heart' },
-  went:  { label: '2人で行った', pin: 'var(--pin-went)', fill: 'var(--went)', icon: 'check' },
-  again: { label: 'また行きたい', pin: 'var(--pin-again)', fill: 'var(--again)', icon: 'star' }
+  want:  { label: 'いきたい',    pin: 'var(--pin-want)', fill: 'var(--want)', icon: 'heart' },
+  went:  { label: '2人でいった', pin: 'var(--pin-went)', fill: 'var(--went)', icon: 'check' },
+  again: { label: 'またいきたい', pin: 'var(--pin-again)', fill: 'var(--again)', icon: 'star' }
 };
 var HEART_PATH = 'M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z';
 var SOURCES = [
@@ -219,7 +219,7 @@ function starPts(cx, cy, R) {
   }
   return out.join(' ');
 }
-/* ピンの中の目印：行きたい=まる／2人で行った=✓／また行きたい=★。テーマごとに線の角や太さを変える */
+/* ピンの中の目印：いきたい=まる／2人でいった=✓／またいきたい=★。テーマごとに線の角や太さを変える */
 function pinMark(theme, tag, cx, cy, disc) {
   var ink = 'stroke:var(--ink)';
   if (tag !== 'went' && tag !== 'again') return '';
@@ -325,14 +325,14 @@ function renderTop() {
 
 /* ---------- place card ---------- */
 function heartsEditable(level, id) {
-  var out = '<div class="hearts" role="group" aria-label="行きたい度">';
+  var out = '<div class="hearts" role="group" aria-label="いきたい度">';
   for (var i = 1; i <= 3; i++) {
-    out += '<button type="button" class="h' + (level >= i ? ' on' : '') + (S.pulse.lv && level >= i ? ' pop' : '') + '" style="--k:' + (i - 1) + '" data-lv="' + i + '" aria-label="行きたい度 ' + i + '" aria-pressed="' + (level >= i) + '">' + heartSvg(level >= i) + '</button>';
+    out += '<button type="button" class="h' + (level >= i ? ' on' : '') + (S.pulse.lv && level >= i ? ' pop' : '') + '" style="--k:' + (i - 1) + '" data-lv="' + i + '" aria-label="いきたい度 ' + i + '" aria-pressed="' + (level >= i) + '">' + heartSvg(level >= i) + '</button>';
   }
   return out + '</div>';
 }
 function heartsReadonly(level) {
-  var out = '<div class="hearts ro" aria-label="行きたい度 ' + level + '">';
+  var out = '<div class="hearts ro" aria-label="いきたい度 ' + level + '">';
   for (var i = 1; i <= 3; i++) out += '<span class="h">' + heartSvg(level >= i, 20) + '</span>';
   return out + '</div>';
 }
@@ -363,7 +363,7 @@ function renderCard() {
       '<div class="hrow">' + avatar(o) + heartsReadonly(p.temp[o]) + '</div>' +
     '</div>' : '') +
     '<div class="pc-actions">' +
-      '<button type="button" class="hbtn' + (myOn ? ' on' : '') + (S.pulse.heart ? ' beat' : '') + '" data-act="hearts" aria-expanded="' + !!S.heartOpen + '" aria-label="行きたい度をえらぶ">' + heartSvg(myOn, 24) + '</button>' +
+      '<button type="button" class="hbtn' + (myOn ? ' on' : '') + (S.pulse.heart ? ' beat' : '') + '" data-act="hearts" aria-expanded="' + !!S.heartOpen + '" aria-label="いきたい度をえらぶ">' + heartSvg(myOn, 24) + '</button>' +
       (p.url ? '<a class="btn grow" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.source || 'URL') + 'を開く</a>' : '') +
     '</div>';
   el.onclick = function (e) {
@@ -386,7 +386,7 @@ function setTemp(p, lv) {
   renderAll();
   call('setTemp', { id: p.id, temp: lv }).then(function (r) {
     if (!r.ok) throw new Error(r.error);
-    if (r.mutualNow || (!wasMutual && p.mutual)) { burst(); toast('ふたりとも行きたい！'); }
+    if (r.mutualNow || (!wasMutual && p.mutual)) { burst(); toast('ふたりともいきたい！'); }
     if (r.place) replace(r.place);
   }).catch(function () { p.temp[S.me] = prev; p.mutual = p.temp.w >= 1 && p.temp.k >= 1; renderAll(); toast(ng('保存できなかったよ。もう一度ためしてね')); });
 }
@@ -529,7 +529,7 @@ function renderAddControls() {
     return '<button type="button" class="pill' + (A.tag === k ? ' on' : '') + '" data-tag="' + k + '" aria-pressed="' + (A.tag === k) + '">' + tagIcon(k, 16) + TAGS[k].label + '</button>';
   }).join('');
   $('#add-hearts').innerHTML = [1, 2, 3].map(function (i) {
-    return '<button type="button" class="h' + (A.temp >= i ? ' on' : '') + '" data-lv="' + i + '" aria-label="行きたい度 ' + i + '" aria-pressed="' + (A.temp >= i) + '">' + heartSvg(A.temp >= i) + '</button>';
+    return '<button type="button" class="h' + (A.temp >= i ? ' on' : '') + '" data-lv="' + i + '" aria-label="いきたい度 ' + i + '" aria-pressed="' + (A.temp >= i) + '">' + heartSvg(A.temp >= i) + '</button>';
   }).join('');
 }
 function initSheet() {
@@ -590,7 +590,7 @@ function openSheet() {
   A = { tag: 'want', temp: 1, lat: null, lng: null, address: '', force: false, saving: false, mini: A.mini, miniMarker: A.miniMarker };
   $('#add-form').reset(); $('#src-chip').hidden = true; $('#dup-warn').hidden = true; $('#add-err').hidden = true;
   $('#mini-wrap').hidden = true; setResolveNote(''); resolveSeq++; lastResolved = ''; $('#btn-save').disabled = false; $('#btn-save').textContent = S.names[other()] + 'に知らせて追加';
-  $('#heart-label').textContent = '行きたい度';
+  $('#heart-label').textContent = 'いきたい度';
   renderAddControls();
   $('#sheet').hidden = false;
   setTimeout(function () { $('#f-url').focus({ preventScroll: true }); }, 350);
@@ -749,8 +749,8 @@ function ago(ms) {
 }
 var INBOX_TEXT = {
   add: function (n, who) { return '<b>' + esc(S.names[who]) + '</b>が「' + esc(n) + '」を追加したよ'; },
-  mutual: function (n) { return '「' + esc(n) + '」は、ふたりとも行きたい場所になったよ'; },
-  went: function (n) { return '「' + esc(n) + '」が「2人で行った」になったよ'; }
+  mutual: function (n) { return '「' + esc(n) + '」は、ふたりともいきたい場所になったよ'; },
+  went: function (n) { return '「' + esc(n) + '」が「2人でいった」になったよ'; }
 };
 function openInbox() {
   renderPushRow();
@@ -820,7 +820,7 @@ function renderBanner() {
 function swipeCardHtml(p, pos) {
   var t = TAGS[p.tag] || TAGS.want;
   return '<div class="sw-card" data-pos="' + pos + '" data-tag="' + p.tag + '" data-id="' + esc(p.id) + '">' +
-    '<div class="sw-stamp yes" aria-hidden="true">行きたい</div><div class="sw-stamp super" aria-hidden="true">めっちゃ！</div><div class="sw-stamp no" aria-hidden="true">うーん</div>' +
+    '<div class="sw-stamp yes" aria-hidden="true">いきたい</div><div class="sw-stamp super" aria-hidden="true">めっちゃ！</div><div class="sw-stamp no" aria-hidden="true">うーん</div>' +
     '<div class="sw-by">' + avatar(p.by) + '<span>' + esc(S.names[p.by]) + 'が追加</span></div>' +
     '<h3 class="sw-name">' + esc(p.name) + '</h3>' +
     '<p class="sw-area">' + esc(p.area || p.address || '') + '</p>' +
@@ -842,7 +842,7 @@ function renderSwipe() {
   if (left > 1) html += swipeCardHtml(SW.queue[SW.i + 1], 'next');
   html += swipeCardHtml(SW.queue[SW.i], 'top');
   st.innerHTML = html;
-  $('#swipe-hint').textContent = '右＝行きたい　上＝めっちゃ　左＝うーん（内緒）';
+  $('#swipe-hint').textContent = '右＝いきたい　上＝めっちゃ　左＝うーん（内緒）';
 }
 function openSwipe() {
   SW.queue = swipeCandidates(); SW.i = 0; SW.busy = false; SW.answered = 0;
@@ -882,7 +882,7 @@ function swipeAnswer(ans) {
 function swipeMatch(p) {
   var m = $('#sw-match');
   m.innerHTML = '<div class="sw-match-card"><div class="sw-match-ava">' + avatar('w') + '<span class="sw-match-heart" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24"><path d="' + HEART_PATH + '" fill="var(--heart)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg></span>' + avatar('k') + '</div>' +
-    '<p class="sw-match-t">ふたりとも行きたい！</p><p class="sw-match-n">' + esc(p.name) + '</p>' +
+    '<p class="sw-match-t">ふたりともいきたい！</p><p class="sw-match-n">' + esc(p.name) + '</p>' +
     '<button type="button" class="btn primary" id="sw-match-ok">つづける</button></div>';
   m.hidden = false; burst();
   $('#sw-match-ok').addEventListener('click', function () { m.hidden = true; var b = $('#swipe-actions button'); b && b.focus({ preventScroll: true }); });
