@@ -364,11 +364,13 @@ function renderCard() {
     '</div>' : '') +
     '<div class="pc-actions">' +
       '<button type="button" class="hbtn' + (myOn ? ' on' : '') + (S.pulse.heart ? ' beat' : '') + '" data-act="hearts" aria-expanded="' + !!S.heartOpen + '" aria-label="いきたい度をえらぶ">' + heartSvg(myOn, 24) + '</button>' +
+      (p.tag === 'went' ? '<button type="button" class="btn grow" data-act="memory">' + (p.memory && p.memory.mine ? '思い出を見る' : '思い出を書く') + '</button>' : '') +
       (p.url ? '<a class="btn grow" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.source || 'URL') + 'を開く</a>' : '') +
     '</div>';
   el.onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'close') return select(null);
+    if (b.dataset.act === 'memory') return openMemory(p);
     if (b.dataset.act === 'hearts') { S.heartOpen = !S.heartOpen; return renderCard(); }
     if (b.dataset.lv) {
       var lv = +b.dataset.lv, cur = p.temp[S.me], nv = cur === lv ? lv - 1 : lv;
@@ -475,9 +477,7 @@ function bind() {
     if (!navigator.geolocation) return toast('この端末では現在地が使えないよ');
     toast('現在地をさがしてるよ…');
     navigator.geolocation.getCurrentPosition(function (g) {
-      S.pos = { lat: g.coords.latitude, lng: g.coords.longitude }; S.near = true;
-      if (meMarker) meMarker.setLngLat([S.pos.lng, S.pos.lat]);
-      else { var d = document.createElement('div'); d.className = 'me-dot'; meMarker = new maplibregl.Marker({ element: d }).setLngLat([S.pos.lng, S.pos.lat]).addTo(map); }
+      showMe({ lat: g.coords.latitude, lng: g.coords.longitude }); S.near = true;
       hideToast(); renderList();
     }, function () { toast('現在地をひらけなかったよ。設定で位置情報を許可してね'); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
   });
@@ -703,11 +703,19 @@ function mockCall(action, d) {
       if (action === 'list') {
         var evs = lsJson('fl.mock.ev'), seenMs = Number(lsGet('fl.mock.seen.' + me)) || 0;
         var items = evs.filter(function (e) { return e.who !== me; }).reverse().slice(0, 30).map(function (e) { return { ms: e.ms, who: e.who, type: e.type, placeId: e.placeId, name: e.name, seen: e.ms <= seenMs }; });
-        a.forEach(function (p) { p.passMine = !!(p.pass && p.pass[me]); });
+        a.forEach(function (p) { p.passMine = !!(p.pass && p.pass[me]); var mm = p.mem || {}, mine = mm[me] || '', th = mm[me === 'w' ? 'k' : 'w'] || ''; p.memory = { mine: mine, theirsWrote: !!th, theirs: mine ? th : '' }; });
         return resolve({ ok: true, me: me, names: names, places: a, inbox: items, inboxNew: items.filter(function (x) { return !x.seen; }).length, push: { ready: true, key: 'AA', mine: lsGet('fl.mock.push.' + me) === '1' } });
       }
       if (action === 'pushSave') { lsSet('fl.mock.push.' + me, '1'); return resolve({ ok: true, tested: true, push: { ready: true, key: 'AA', mine: true } }); }
       if (action === 'pushOff') { lsSet('fl.mock.push.' + me, '0'); return resolve({ ok: true, push: { ready: true, key: 'AA', mine: false } }); }
+      if (action === 'setMemory') {
+        var q = a.filter(function (x) { return x.id === d.id; })[0]; if (!q) return resolve({ ok: false, error: 'not_found' });
+        if (q.tag !== 'went') return resolve({ ok: false, error: 'not_went' });
+        q.mem = q.mem || {}; var first = !q.mem[me] && !!d.text; q.mem[me] = String(d.text || '').slice(0, 200); if (d.date) q.wentAt = d.date;
+        if (first) mockEv(me, 'memory', q); mockSave(a);
+        var mm2 = q.mem, th2 = mm2[me === 'w' ? 'k' : 'w'] || ''; q.memory = { mine: q.mem[me], theirsWrote: !!th2, theirs: q.mem[me] ? th2 : '' };
+        return resolve({ ok: true, place: q });
+      }
       if (action === 'inboxSeen') { lsSet('fl.mock.seen.' + me, String(Date.now())); return resolve({ ok: true }); }
       if (action === 'search') {
         var dup = a.filter(function (p) { return p.name.replace(/\s/g, '') === String(d.name).replace(/\s/g, ''); })[0];
@@ -734,6 +742,44 @@ function mockCall(action, d) {
   });
 }
 
+function showMe(pos) {
+  S.pos = pos;
+  if (meMarker) meMarker.setLngLat([pos.lng, pos.lat]);
+  else { var d = document.createElement('div'); d.className = 'me-dot'; meMarker = new maplibregl.Marker({ element: d }).setLngLat([pos.lng, pos.lat]).addTo(map); }
+}
+
+/* ---------- 思い出ログ ---------- */
+var MEM = { p: null, busy: false };
+function openMemory(p) {
+  MEM.p = p; var m = p.memory || { mine: '', theirsWrote: false, theirs: '' }, o = other();
+  $('#mem-title').textContent = p.name;
+  $('#mem-date').value = p.wentAt ? String(p.wentAt).slice(0, 10) : '';
+  $('#mem-mine-who').innerHTML = avatar(S.me) + '<span>' + esc(S.names[S.me]) + 'のひとこと</span>';
+  $('#mem-text').value = m.mine; $('#mem-n').textContent = String(m.mine.length);
+  $('#mem-theirs-who').innerHTML = avatar(o) + '<span>' + esc(S.names[o]) + 'のひとこと</span>';
+  var t = $('#mem-theirs-t');
+  if (m.theirs) { t.textContent = m.theirs; t.className = 'mem-theirs-t'; }
+  else if (m.theirsWrote) { t.textContent = S.names[o] + 'もひとこと書いたよ。あなたが書くと見られるよ'; t.className = 'mem-theirs-t hint'; }
+  else { t.textContent = 'まだ書いてないよ'; t.className = 'mem-theirs-t hint'; }
+  $('#mem-save').disabled = false; $('#mem-save').textContent = 'ひとことを保存';
+  $('#memory').hidden = false;
+}
+function closeMemory() { $('#memory').hidden = true; MEM.p = null; }
+function saveMemory() {
+  var p = MEM.p; if (!p || MEM.busy) return;
+  MEM.busy = true; var b = $('#mem-save'); b.disabled = true; b.textContent = '保存中…';
+  call('setMemory', { id: p.id, text: $('#mem-text').value, date: $('#mem-date').value || undefined }).then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    replace(r.place); closeMemory(); toast('思い出を残したよ');
+  }).catch(function () { toast(ng('保存できなかったよ。もう一度ためしてね')); b.disabled = false; b.textContent = 'ひとことを保存'; })
+    .then(function () { MEM.busy = false; });
+}
+function bindMemory() {
+  $$('[data-close]', $('#memory')).forEach(function (b) { b.addEventListener('click', closeMemory); });
+  $('#mem-save').addEventListener('click', saveMemory);
+  $('#mem-text').addEventListener('input', function () { $('#mem-n').textContent = String(this.value.length); });
+}
+
 /* ---------- お知らせ（アプリ内） ---------- */
 S.inbox = []; S.inboxNew = 0; S.push = { ready: false };
 function renderBell() {
@@ -750,7 +796,8 @@ function ago(ms) {
 var INBOX_TEXT = {
   add: function (n, who) { return '<b>' + esc(S.names[who]) + '</b>が「' + esc(n) + '」を追加したよ'; },
   mutual: function (n) { return '「' + esc(n) + '」は、ふたりともいきたい場所になったよ'; },
-  went: function (n) { return '「' + esc(n) + '」が「2人でいった」になったよ'; }
+  went: function (n) { return '「' + esc(n) + '」が「2人でいった」になったよ'; },
+  memory: function (n, who) { return '<b>' + esc(S.names[who]) + '</b>が「' + esc(n) + '」にひとこと書いたよ'; }
 };
 function openInbox() {
   renderPushRow();
@@ -1009,7 +1056,7 @@ function closeSettings(revert) {
 }
 function initSettings() {
   $('#btn-gear').addEventListener('click', openSettings);
-  bindInboxSwipe();
+  bindInboxSwipe(); bindMemory();
   $('#settings-back').addEventListener('click', function () { closeSettings(true); });
   $('#theme-grid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return;
@@ -1023,6 +1070,14 @@ var searchPin = null;
 function initMapTools() {
   $('#zoom-in').addEventListener('click', function () { map.zoomIn({ duration: 250 }); });
   $('#zoom-out').addEventListener('click', function () { map.zoomOut({ duration: 250 }); });
+  $('#zoom-me').addEventListener('click', function () {
+    if (!navigator.geolocation) return toast('この端末では現在地が使えないよ');
+    var b = $('#zoom-me'); b.disabled = true;
+    navigator.geolocation.getCurrentPosition(function (g) {
+      b.disabled = false; showMe({ lat: g.coords.latitude, lng: g.coords.longitude });
+      map.flyTo({ center: [S.pos.lng, S.pos.lat], zoom: Math.max(map.getZoom(), 15), duration: 600 });
+    }, function () { b.disabled = false; toast('現在地をひらけなかったよ。設定で位置情報を許可してね'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+  });
   $('#addr-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var q = $('#addr-q').value.trim(); if (!q) return;
