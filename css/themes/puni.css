@@ -4,17 +4,13 @@
   --bgimg:linear-gradient(var(--dot) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--dot) 1.5px,transparent 1.5px);--bgsize:20px 20px}
 [data-theme=puni]{--r:8px}
 html[data-theme=puni] #app .card, html[data-theme=puni] #app .place-card{--card-bg:#FFFBE0;box-shadow:3px 3px 0 var(--ink)}
-html[data-theme=puni] #app .cards li:nth-child(odd) .card{transform:rotate(-.7deg)}
-html[data-theme=puni] #app .cards li:nth-child(even) .card{transform:rotate(.6deg)}
-html[data-theme=puni] #app .place-card{transform:rotate(.8deg)}
-html[data-theme=puni] #app .card::before, html[data-theme=puni] #app .place-card::before{content:"";position:absolute;left:24px;top:-9px;width:56px;height:18px;background:rgba(255,179,203,.9);transform:rotate(-6deg)}
+html[data-theme=puni] #app .card::before, html[data-theme=puni] #app .place-card::before{content:"";position:absolute;left:24px;top:-9px;width:56px;height:18px;background:rgba(255,179,203,.9);}
 [data-theme=puni]{--f-radius:8px;--f-shadow:4px 4px 0 var(--ink);--ov-x:40px;--ov-top:26px}
-html[data-theme=puni] #mapframe{transform:rotate(-1deg);background:#fff;overflow:visible;border-radius:8px}
+html[data-theme=puni] #mapframe{background:#fff;overflow:visible;border-radius:8px}
 html[data-theme=puni] #map{inset:10px 10px 44px;border:2px solid var(--ink);border-radius:4px;overflow:hidden}
-html[data-theme=puni] #mapframe::after{content:"しもきた さんぽ ♡";position:absolute;left:14px;bottom:10px;font-weight:900;font-size:17px;color:var(--muted)}
 html[data-theme=puni] #mapframe .fx{display:block;width:64px;height:20px;top:-10px;opacity:.95}
-html[data-theme=puni] #mapframe .fx1{left:22px;background:rgba(255,179,203,.9);transform:rotate(-8deg)}
-html[data-theme=puni] #mapframe .fx2{right:22px;background:rgba(190,232,210,.92);transform:rotate(8deg)}
+html[data-theme=puni] #mapframe .fx1{left:22px;background:rgba(255,179,203,.9);}
+html[data-theme=puni] #mapframe .fx2{right:22px;background:rgba(190,232,210,.92);}
 html[data-theme=puni] .who{background:transparent;border:0;box-shadow:none;padding:0;gap:0}
 html[data-theme=puni] .who .avatar{width:48px;height:48px;border:3px solid #fff;box-shadow:0 0 0 2.5px var(--ink);background:var(--accent);z-index:1}
 html[data-theme=puni] .who span:not(.avatar){display:flex;align-items:center;height:36px;margin-left:-6px;padding:0 14px 0 14px;background:#fff;border:var(--line);border-radius:6px 18px 18px 6px;font-size:19px}
@@ -26,14 +22,13 @@ html[data-theme=puni] #app .place-card .pc-name{text-decoration:underline wavy v
 html[data-theme=puni] .btn.grow{background:var(--primary);color:var(--primary-ink)}
 
 /* --- きせかえ画面の見本 --- */
-.tt[data-theme=puni] .tt-map{overflow:visible;background:#fff;border:2.5px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);transform:rotate(-1deg)}
+.tt[data-theme=puni] .tt-map{overflow:visible;background:#fff;border:2.5px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);}
 .tt[data-theme=puni] .tt-svg{left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 54px);border:2px solid var(--ink);border-radius:4px;box-sizing:border-box}
-.tt[data-theme=puni] .tt-map::after{content:"しもきた さんぽ ♡";position:absolute;left:14px;bottom:10px;font-weight:900;font-size:17px;color:var(--muted)}
 .tt[data-theme=puni] .tt-map .fx{display:block;width:64px;height:20px;top:-10px}
-.tt[data-theme=puni] .tt-map .fx1{left:22px;background:rgba(255,179,203,.9);transform:rotate(-8deg)}
-.tt[data-theme=puni] .tt-map .fx2{right:22px;background:rgba(190,232,210,.92);transform:rotate(8deg)}
-.tt[data-theme=puni] .tt-card{--card-bg:#FFFBE0;box-shadow:3px 3px 0 var(--ink);border-radius:8px;transform:rotate(.8deg)}
-.tt[data-theme=puni] .tt-card::before{content:"";position:absolute;left:42%;top:-9px;width:56px;height:18px;background:rgba(142,162,234,.8);transform:rotate(-3deg)}
+.tt[data-theme=puni] .tt-map .fx1{left:22px;background:rgba(255,179,203,.9);}
+.tt[data-theme=puni] .tt-map .fx2{right:22px;background:rgba(190,232,210,.92);}
+.tt[data-theme=puni] .tt-card{--card-bg:#FFFBE0;box-shadow:3px 3px 0 var(--ink);border-radius:8px;}
+.tt[data-theme=puni] .tt-card::before{content:"";position:absolute;left:42%;top:-9px;width:56px;height:18px;background:rgba(142,162,234,.8);}
 .tt[data-theme=puni] .tt-who{border-radius:6px 18px 18px 6px}
 .tt[data-theme=puni] .tt-cnt span:nth-child(1){background:var(--want)}
 .tt[data-theme=puni] .tt-cnt span:nth-child(2){background:var(--went)}
@@ -61,5 +56,5 @@ html[data-theme=puni] #app .card[data-tag=want], html[data-theme=puni] #app .pla
 html[data-theme=puni] #app .card[data-tag=went], html[data-theme=puni] #app .place-card[data-tag=went]{--card-bg:#EDF9F2}
 html[data-theme=puni] #app .card[data-tag=again], html[data-theme=puni] #app .place-card[data-tag=again]{--card-bg:#FFFBE0}
 html[data-theme=puni] #app .card[data-tag=want]::before, html[data-theme=puni] #app .place-card[data-tag=want]::before{background:rgba(255,160,190,.92)}
-html[data-theme=puni] #app .card[data-tag=went]::before, html[data-theme=puni] #app .place-card[data-tag=went]::before{background:rgba(150,214,180,.95);left:auto;right:30px;transform:rotate(5deg)}
-html[data-theme=puni] #app .card[data-tag=again]::before, html[data-theme=puni] #app .place-card[data-tag=again]::before{background:rgba(247,205,80,.92);left:42%;transform:rotate(-3deg)}
+html[data-theme=puni] #app .card[data-tag=went]::before, html[data-theme=puni] #app .place-card[data-tag=went]::before{background:rgba(150,214,180,.95);left:auto;right:30px;}
+html[data-theme=puni] #app .card[data-tag=again]::before, html[data-theme=puni] #app .place-card[data-tag=again]::before{background:rgba(247,205,80,.92);left:42%;}
