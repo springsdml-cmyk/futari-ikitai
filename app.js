@@ -838,10 +838,8 @@ function bindManage() {
   $('#mg-save').addEventListener('click', saveManage);
   $('#mg-trash').addEventListener('click', trashManage);
   $$('[data-close]', $('#guide')).forEach(function (b) { b.addEventListener('click', function () { $('#guide').hidden = true; }); });
-  $('#btn-guide').addEventListener('click', openGuide);
   $('#gd-copy-api').addEventListener('click', function () { copyText(S.api, this); });
   $('#gd-copy-token').addEventListener('click', function () { copyText(S.token, this); });
-  $('#btn-trash').addEventListener('click', function () { $('#btn-trash').textContent = 'ごみ箱を見る'; openTrash(); });
   $('#trash-list').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-id]'); if (!b || b.disabled) return; b.disabled = true; b.textContent = '戻してるよ…';
     call('restore', { id: b.dataset.id }).then(function (r) {
@@ -1140,6 +1138,12 @@ function fitThumbs() {
   $$('.tt').forEach(function (el) { el.style.setProperty('--k', (el.clientWidth - 5) / 390); });
 }
 var saved = 'std', pick = 'std';
+function openMenu() {
+  var n = (S.trash || []).length;
+  $('#mn-trash-n').textContent = n ? '（' + n + '件）' : '';
+  $('#menu').hidden = false;
+}
+function closeMenu() { $('#menu').hidden = true; }
 function openSettings() {
   saved = lsGet('fl.theme') || 'std'; pick = saved;
   renderThemeGrid();
@@ -1160,9 +1164,13 @@ function closeSettings(revert) {
   $('#settings').hidden = true;
 }
 function initSettings() {
-  $('#btn-gear').addEventListener('click', openSettings);
+  $('#btn-gear').addEventListener('click', openMenu);
+  $$('[data-close]', $('#menu')).forEach(function (b) { b.addEventListener('click', closeMenu); });
+  $('#mn-theme').addEventListener('click', function () { closeMenu(); openSettings(); });
+  $('#mn-guide').addEventListener('click', function () { closeMenu(); openGuide(); });
+  $('#mn-trash').addEventListener('click', function () { closeMenu(); openTrash(); });
   bindInboxSwipe(); bindMemory(); bindManage();
-  $('#settings-back').addEventListener('click', function () { closeSettings(true); });
+  $('#settings-back').addEventListener('click', function () { closeSettings(true); openMenu(); });
   $('#theme-grid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return;
     pick = b.dataset.k; applyTheme(pick); renderThemeGrid();
