@@ -132,7 +132,7 @@ function refresh(first) {
       if (r.error === 'unauthorized') { lsDel('fl.t'); lsDel('fl.api'); $('#app').hidden = true; $('#gate').hidden = false; return; }
       throw new Error(r.error);
     }
-    S.me = r.me; S.names = r.names; S.places = r.places; S.inbox = r.inbox || []; S.inboxNew = r.inboxNew || 0;
+    S.me = r.me; S.names = r.names; S.places = r.places; S.inbox = r.inbox || []; S.inboxNew = r.inboxNew || 0; S.push = r.push || { ready: false };
     lsSet('fl.cache', JSON.stringify({ places: S.places, me: S.me, names: S.names }));
     renderAll();
     if (first) fitAll();
@@ -704,8 +704,10 @@ function mockCall(action, d) {
         var evs = lsJson('fl.mock.ev'), seenMs = Number(lsGet('fl.mock.seen.' + me)) || 0;
         var items = evs.filter(function (e) { return e.who !== me; }).reverse().slice(0, 30).map(function (e) { return { ms: e.ms, who: e.who, type: e.type, placeId: e.placeId, name: e.name, seen: e.ms <= seenMs }; });
         a.forEach(function (p) { p.passMine = !!(p.pass && p.pass[me]); });
-        return resolve({ ok: true, me: me, names: names, places: a, inbox: items, inboxNew: items.filter(function (x) { return !x.seen; }).length });
+        return resolve({ ok: true, me: me, names: names, places: a, inbox: items, inboxNew: items.filter(function (x) { return !x.seen; }).length, push: { ready: true, key: 'AA', mine: lsGet('fl.mock.push.' + me) === '1' } });
       }
+      if (action === 'pushSave') { lsSet('fl.mock.push.' + me, '1'); return resolve({ ok: true, tested: true, push: { ready: true, key: 'AA', mine: true } }); }
+      if (action === 'pushOff') { lsSet('fl.mock.push.' + me, '0'); return resolve({ ok: true, push: { ready: true, key: 'AA', mine: false } }); }
       if (action === 'inboxSeen') { lsSet('fl.mock.seen.' + me, String(Date.now())); return resolve({ ok: true }); }
       if (action === 'search') {
         var dup = a.filter(function (p) { return p.name.replace(/\s/g, '') === String(d.name).replace(/\s/g, ''); })[0];
@@ -733,7 +735,7 @@ function mockCall(action, d) {
 }
 
 /* ---------- お知らせ（アプリ内） ---------- */
-S.inbox = []; S.inboxNew = 0;
+S.inbox = []; S.inboxNew = 0; S.push = { ready: false };
 function renderBell() {
   var b = $('#bell-badge'); if (!b) return;
   b.hidden = !S.inboxNew; b.textContent = S.inboxNew > 9 ? '9+' : String(S.inboxNew);
@@ -751,6 +753,7 @@ var INBOX_TEXT = {
   went: function (n) { return '「' + esc(n) + '」が「2人で行った」になったよ'; }
 };
 function openInbox() {
+  renderPushRow();
   var ul = $('#inbox-list'), items = S.inbox || [];
   ul.innerHTML = items.map(function (x, i) {
     var f = INBOX_TEXT[x.type]; if (!f) return '';
@@ -764,6 +767,41 @@ function openInbox() {
     S.inboxNew = 0; renderBell();
     call('inboxSeen').catch(function () {});
   }
+}
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function b64ToU8(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var r = atob(s), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+function renderPushRow() {
+  var row = $('#push-row'), msg = $('#push-msg'), btn = $('#btn-push');
+  if (!S.push || !S.push.ready) { row.hidden = true; return; }
+  row.hidden = false; btn.hidden = false; btn.disabled = false; btn.className = 'btn primary';
+  if (!pushSupported()) {
+    msg.textContent = IOS ? 'ホーム画面に追加したアイコンから開くと、通知をオンにできるよ' : 'このブラウザでは通知が使えないよ';
+    btn.hidden = true; return;
+  }
+  if (Notification.permission === 'denied') { msg.textContent = '通知がオフになってるよ。iPhoneの「設定」→「通知」→ このアプリ でオンにしてね'; btn.hidden = true; return; }
+  if (S.push.mine && Notification.permission === 'granted') { msg.textContent = 'このiPhoneに通知が届くよ'; btn.textContent = '通知をオフにする'; btn.className = 'btn ghost'; btn.dataset.mode = 'off'; return; }
+  msg.textContent = S.names[other()] + 'が追加したときなどに、このiPhoneへ知らせるよ'; btn.textContent = '通知をオンにする'; btn.dataset.mode = 'on';
+}
+function enablePush() {
+  var btn = $('#btn-push'); btn.disabled = true; btn.textContent = '設定中…';
+  Notification.requestPermission().then(function (perm) {
+    if (perm !== 'granted') { toast('通知が許可されなかったよ'); return null; }
+    return navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) {
+        return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(S.push.key) });
+      });
+    }).then(function (sub) { return call('pushSave', { sub: sub.toJSON() }); }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      S.push = r.push; toast(r.tested ? '通知をオンにしたよ。テスト通知を送ったよ' : 'オンにしたけど、テスト通知が届かなかったよ');
+    });
+  }).catch(function (e) { S.lastErr = String(e && e.message || e).slice(0, 60); toast(ng('通知をオンにできなかったよ')); })
+    .then(renderPushRow);
+}
+function disablePush() {
+  var btn = $('#btn-push'); btn.disabled = true;
+  (pushSupported() ? navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { return s && s.unsubscribe(); }) : Promise.resolve())
+    .catch(function () {}).then(function () { return call('pushOff'); }).then(function (r) { if (r.ok) S.push = r.push; toast('通知をオフにしたよ'); }).catch(function () { toast(ng('うまくいかなかったよ')); }).then(renderPushRow);
 }
 function closeInbox() { $('#inbox').hidden = true; }
 
@@ -852,6 +890,7 @@ function swipeMatch(p) {
 }
 function bindInboxSwipe() {
   $('#btn-bell').addEventListener('click', openInbox);
+  $('#btn-push').addEventListener('click', function () { if (this.dataset.mode === 'off') disablePush(); else enablePush(); });
   $$('[data-close]', $('#inbox')).forEach(function (b) { b.addEventListener('click', closeInbox); });
   $('#inbox-list').addEventListener('click', function (e) {
     var b = e.target.closest('.ib-item'); if (!b || b.disabled) return;

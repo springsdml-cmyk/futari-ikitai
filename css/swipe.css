@@ -70,3 +70,7 @@
 .who{flex:none;white-space:nowrap}
 .top .counts{min-width:0;gap:4px}
 .top .count{padding-left:6px;padding-right:6px}
+
+.push-row{display:grid;gap:10px;padding:14px;background:var(--white);border:var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.push-msg{margin:0;font-size:15px;line-height:1.6;font-weight:700}
+.push-row .btn{width:100%}

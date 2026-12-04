@@ -14,16 +14,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=24">
-<link rel="stylesheet" href="css/base.css?v=24">
-<link rel="stylesheet" href="css/themes/std.css?v=24">
-<link rel="stylesheet" href="css/themes/retro.css?v=24">
-<link rel="stylesheet" href="css/themes/cherry.css?v=24">
-<link rel="stylesheet" href="css/themes/ribbon.css?v=24">
-<link rel="stylesheet" href="css/themes/puni.css?v=24">
-<link rel="stylesheet" href="css/themes/pop.css?v=24">
-<link rel="stylesheet" href="css/themes/cool.css?v=24">
-<link rel="stylesheet" href="css/swipe.css?v=24">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=25">
+<link rel="stylesheet" href="css/base.css?v=25">
+<link rel="stylesheet" href="css/themes/std.css?v=25">
+<link rel="stylesheet" href="css/themes/retro.css?v=25">
+<link rel="stylesheet" href="css/themes/cherry.css?v=25">
+<link rel="stylesheet" href="css/themes/ribbon.css?v=25">
+<link rel="stylesheet" href="css/themes/puni.css?v=25">
+<link rel="stylesheet" href="css/themes/pop.css?v=25">
+<link rel="stylesheet" href="css/themes/cool.css?v=25">
+<link rel="stylesheet" href="css/swipe.css?v=25">
 </head>
 <body>
 <div id="app" hidden>
@@ -158,6 +158,10 @@
       <h2>おしらせ</h2>
       <button type="button" class="x" data-close aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
     </div>
+    <div id="push-row" class="push-row" hidden>
+      <p id="push-msg" class="push-msg"></p>
+      <button type="button" class="btn primary" id="btn-push"></button>
+    </div>
     <ul id="inbox-list" class="inbox-list"></ul>
     <p id="inbox-empty" class="mini-note" hidden>まだおしらせはないよ</p>
   </div>
@@ -188,7 +192,7 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="burst" class="burst" aria-hidden="true"></div>
 
-<script src="vendor/maplibre-gl.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="vendor/maplibre-gl.js?v=25"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

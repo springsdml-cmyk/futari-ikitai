@@ -1,5 +1,5 @@
 /* アプリの外側（画面の部品）だけをキャッシュする。データ(API)は毎回ネットから取る。 */
-var CACHE = 'futari-v24';
+var CACHE = 'futari-v25';
 var SHELL = ['./', 'index.html', 'css/base.css', 'css/themes/std.css', 'css/themes/retro.css', 'css/themes/cherry.css', 'css/themes/ribbon.css', 'css/swipe.css', 'css/themes/puni.css', 'css/themes/pop.css', 'css/themes/cool.css', 'app.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'vendor/maplibre-gl.css', 'vendor/maplibre-gl.js'];
 
 self.addEventListener('install', function (e) {
@@ -22,4 +22,21 @@ self.addEventListener('fetch', function (e) {
       return res;
     }).catch(function () { return caches.match(req).then(function (m) { return m || caches.match('index.html'); }); })
   );
+});
+
+/* プッシュ通知（Apps Script → 中継 → ここ） */
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'ふたりのいきたい', {
+    body: d.body || '新しいおしらせがあるよ', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) if ('focus' in cs[i]) return cs[i].focus();
+    return self.clients.openWindow(url);
+  }));
 });
