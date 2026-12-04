@@ -78,7 +78,7 @@ function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 /* ---------- state ---------- */
 var S = {
   token: '', api: '', me: 'w', names: { w: 'はるか', k: 'かれ' },
-  places: [], sel: null, filter: 'all', onlyMutual: false, near: false, pos: null,
+  places: [], sel: null, genre: '', filter: 'all', onlyMutual: false, near: false, pos: null,
   view: 'map', firstListRender: true, firstPins: true, pulse: {}, pinPulse: null
 };
 var other = function () { return S.me === 'w' ? 'k' : 'w'; };
@@ -270,10 +270,14 @@ function pinHtml(p, sel, i, still, fresh) {
   return '<div class="pin' + (sel ? ' sel' : '') + (p.mutual ? ' mut' : '') + (fresh ? ' fresh' : '') + '" style="' + (still ? 'animation:none;' : '--i:' + i) + '">' +
     '<svg viewBox="0 0 40 48" aria-hidden="true">' + pinShape(curTheme, t.pin, p.mutual, p.tag) + '</svg></div>';
 }
+function genreOk(p) { return !S.genre || p.genre === S.genre; }
+function genrePills(cur, attr) {
+  return GENRES.map(function (g) { return '<button type="button" class="pill' + (cur === g ? ' on' : '') + '" ' + attr + '="' + esc(g) + '" aria-pressed="' + (cur === g) + '">' + esc(g) + '</button>'; }).join('');
+}
 function renderPins() {
   var seen = {};
   S.places.forEach(function (p, i) {
-    if (!isFinite(p.lat) || !isFinite(p.lng)) return;
+    if (!isFinite(p.lat) || !isFinite(p.lng) || !genreOk(p)) return;
     seen[p.id] = 1;
     var isNew = !markers[p.id];
     var html = pinHtml(p, p.id === S.sel, S.firstPins ? i : 0, !S.firstPins && !isNew, p.id === S.pinPulse);
@@ -349,7 +353,7 @@ function renderCard() {
     '<div class="pc-top">' +
       '<div class="pc-ico" data-tag="' + p.tag + '" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</div>' +
       '<div style="min-width:0;flex:1"><h3 class="pc-name">' + esc(p.name) + '</h3>' +
-      '<p class="pc-meta">' + esc([p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></div>' +
+      '<p class="pc-meta">' + esc([p.genre, p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></div>' +
       (p.mutual ? '<span class="badge-mutual' + (S.pulse.mutual ? ' new' : '') + '">' + heartSvg(true, 14) + '両想い</span>' : '') +
       (p.by === S.me ? '<button type="button" class="pc-close pc-edit" data-act="manage" aria-label="直す・ごみ箱"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>' : '') +
       '<button type="button" class="pc-close" data-act="close" aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>' +
@@ -415,7 +419,18 @@ function dist(a, b) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 function fmtDist(km) { return km < 1 ? Math.round(km * 10) * 100 / 10 + 'm' : (km < 10 ? km.toFixed(1) : Math.round(km)) + 'km'; }
+function renderGenreFilter() {
+  var have = {}; S.places.forEach(function (p) { if (p.genre) have[p.genre] = 1; });
+  if (S.genre && !have[S.genre]) S.genre = '';
+  var list = GENRES.filter(function (g) { return have[g]; });
+  $('#genrebar').hidden = !list.length;
+  $('#genre-filters').innerHTML = ['']. concat(list).map(function (g) {
+    return '<button type="button" class="chip genre' + (S.genre === g ? ' on' : '') + '" data-g="' + esc(g) + '" aria-pressed="' + (S.genre === g) + '">' + (g || 'ジャンルぜんぶ') + '</button>';
+  }).join('');
+  var now = $('#genre-now'); now.hidden = !S.genre; now.textContent = S.genre ? S.genre + ' だけ表示中 ×' : '';
+}
 function renderFilters() {
+  renderGenreFilter();
   var items = [['all', 'ぜんぶ']].concat(Object.keys(TAGS).map(function (k) { return [k, TAGS[k].label]; }));
   $('#filters').innerHTML = items.map(function (it) {
     return '<button type="button" class="chip' + (S.filter === it[0] ? ' on' : '') + '" role="tab" aria-selected="' + (S.filter === it[0]) + '" data-f="' + it[0] + '">' + it[1] + '</button>';
@@ -427,7 +442,7 @@ function renderFilters() {
 function renderList() {
   renderFilters();
   var arr = S.places.filter(function (p) {
-    return (S.filter === 'all' || p.tag === S.filter) && (!S.onlyMutual || p.mutual);
+    return (S.filter === 'all' || p.tag === S.filter) && (!S.onlyMutual || p.mutual) && genreOk(p);
   });
   if (S.near && S.pos) {
     arr.forEach(function (p) { p._d = dist(S.pos, p); });
@@ -440,7 +455,7 @@ function renderList() {
     var t = TAGS[p.tag];
     return '<li><button type="button" class="card' + (S.firstListRender ? '' : ' still') + '" data-tag="' + p.tag + '" style="--i:' + Math.min(i, 8) + '" data-id="' + esc(p.id) + '" data-title="' + esc(p.name) + '">' +
       '<span class="pc-ico" data-tag="' + p.tag + '" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</span>' +
-      '<span class="info"><h3>' + esc(p.name) + '</h3><p class="m"><span class="tagchip">' + t.label + '</span>' + esc([p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></span>' +
+      '<span class="info"><h3>' + esc(p.name) + '</h3><p class="m"><span class="tagchip">' + t.label + '</span>' + esc([p.genre, p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></span>' +
       (S.near && S.pos ? '<span class="dist">' + fmtDist(p._d) + '</span>' : '') +
       (p.mutual ? '<span aria-label="両想い">' + heartSvg(true, 24) + '</span>' : '') +
       '</button></li>';
@@ -469,6 +484,11 @@ function bind() {
   $$('.tab').forEach(function (t) { t.addEventListener('click', function () { showView(t.dataset.view); }); });
   $('#fab-map').addEventListener('click', openSheet);
   $('#fab-list').addEventListener('click', openSheet);
+  $('#genre-filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-g]'); if (!b) return;
+    S.genre = b.dataset.g; S.firstListRender = false; renderPins(); renderList();
+  });
+  $('#genre-now').addEventListener('click', function () { S.genre = ''; renderPins(); renderList(); });
   $('#filters').addEventListener('click', function (e) {
     var b = e.target.closest('[data-f]'); if (!b) return;
     S.filter = b.dataset.f; S.firstListRender = false; renderList();
@@ -519,7 +539,8 @@ function burst() {
 }
 
 /* ---------- add sheet ---------- */
-var A = { tag: 'want', temp: 1, lat: null, lng: null, address: '', force: false, saving: false, mini: null, miniMarker: null };
+var GENRES = ['和食', 'ラーメン', '焼肉・肉', '居酒屋', 'カフェ・喫茶', 'スイーツ', 'パン', '洋食', 'イタリアン', '中華', 'アジア・エスニック', 'バー', 'その他'];
+var A = { genre: '', tag: 'want', temp: 1, lat: null, lng: null, address: '', force: false, saving: false, mini: null, miniMarker: null };
 function detectSource(u) {
   var m = /^https?:\/\/([^\/?#]+)/i.exec((u || '').trim()); if (!m) return '';
   var host = m[1].toLowerCase().replace(/^www\./, '');
@@ -527,6 +548,7 @@ function detectSource(u) {
   return host;
 }
 function renderAddControls() {
+  $('#genre-pills').innerHTML = genrePills(A.genre, 'data-genre');
   $('#tag-pills').innerHTML = Object.keys(TAGS).map(function (k) {
     return '<button type="button" class="pill' + (A.tag === k ? ' on' : '') + '" data-tag="' + k + '" aria-pressed="' + (A.tag === k) + '">' + tagIcon(k, 16) + TAGS[k].label + '</button>';
   }).join('');
@@ -536,6 +558,7 @@ function renderAddControls() {
 }
 function initSheet() {
   $('#tag-pills').addEventListener('click', function (e) { var b = e.target.closest('[data-tag]'); if (b) { A.tag = b.dataset.tag; renderAddControls(); } });
+  $('#genre-pills').addEventListener('click', function (e) { var b = e.target.closest('[data-genre]'); if (b) { A.genre = A.genre === b.dataset.genre ? '' : b.dataset.genre; renderAddControls(); } });
   $('#add-hearts').addEventListener('click', function (e) { var b = e.target.closest('[data-lv]'); if (b) { var lv = +b.dataset.lv; A.temp = A.temp === lv ? lv - 1 : lv; renderAddControls(); } });
   $('#f-url').addEventListener('input', function () {
     var s = detectSource(this.value), c = $('#src-chip');
@@ -589,7 +612,7 @@ function runPendingAdd() {
   else if (m) setResolveNote('店名を入れて「場所をさがす」をおしてね');
 }
 function openSheet() {
-  A = { tag: 'want', temp: 1, lat: null, lng: null, address: '', force: false, saving: false, mini: A.mini, miniMarker: A.miniMarker };
+  A = { genre: '', tag: 'want', temp: 1, lat: null, lng: null, address: '', force: false, saving: false, mini: A.mini, miniMarker: A.miniMarker };
   $('#add-form').reset(); $('#src-chip').hidden = true; $('#dup-warn').hidden = true; $('#add-err').hidden = true;
   $('#mini-wrap').hidden = true; setResolveNote(''); resolveSeq++; lastResolved = ''; $('#btn-save').disabled = false; $('#btn-save').textContent = S.names[other()] + 'に知らせて追加';
   $('#heart-label').textContent = 'いきたい度';
@@ -656,7 +679,7 @@ function save() {
   var btn = $('#btn-save'); btn.disabled = true; btn.textContent = '追加してるよ…';
   call('add', {
     url: $('#f-url').value.trim(), name: name, area: $('#f-area').value.trim(), address: A.address,
-    lat: A.lat, lng: A.lng, tag: A.tag, temp: A.temp, memo: $('#f-memo').value.trim(), force: A.force
+    lat: A.lat, lng: A.lng, tag: A.tag, genre: A.genre, temp: A.temp, memo: $('#f-memo').value.trim(), force: A.force
   }).then(function (r) {
     A.saving = false;
     if (!r.ok && r.error === 'duplicate') { btn.disabled = false; btn.textContent = S.names[other()] + 'に知らせて追加'; showDup(r.duplicate); return; }
@@ -691,7 +714,7 @@ function mockLoad() {
   ];
   return seed.map(function (s, i) {
     return { id: 'm' + i, url: 'https://example.com/' + i, source: s[8], name: s[0], area: s[1], address: '', lat: s[2], lng: s[3], tag: s[4], by: s[5],
-      addedAt: '2026-11-2' + i + ' 12:00', wentAt: '', temp: { w: s[6], k: s[7] }, mutual: s[6] >= 1 && s[7] >= 1, memo: '' };
+      genre: ['カフェ・喫茶', '洋食', '和食', 'スイーツ', 'イタリアン', 'ラーメン', 'パン', 'カフェ・喫茶', ''][i], addedAt: '2026-11-2' + i + ' 12:00', wentAt: '', temp: { w: s[6], k: s[7] }, mutual: s[6] >= 1 && s[7] >= 1, memo: '' };
   });
 }
 function mockSave(a) { lsSet('fl.mock', JSON.stringify(a)); }
@@ -714,7 +737,7 @@ function mockCall(action, d) {
       if (action === 'edit' || action === 'remove' || action === 'restore') {
         var e1 = a.filter(function (x) { return x.id === d.id; })[0]; if (!e1) return resolve({ ok: false, error: 'not_found' });
         if (e1.by !== me) return resolve({ ok: false, error: 'not_yours' });
-        if (action === 'edit') { if (d.name) e1.name = d.name; if (typeof d.area === 'string') e1.area = d.area; if (typeof d.memo === 'string') e1.memo = d.memo; }
+        if (action === 'edit') { if (d.name) e1.name = d.name; if (typeof d.area === 'string') e1.area = d.area; if (typeof d.memo === 'string') e1.memo = d.memo; if (typeof d.genre === 'string') e1.genre = GENRES.indexOf(d.genre) >= 0 ? d.genre : ''; }
         if (action === 'remove') e1.deleted = Date.now();
         if (action === 'restore') delete e1.deleted;
         mockSave(a); return resolve({ ok: true, id: e1.id, place: e1 });
@@ -741,7 +764,7 @@ function mockCall(action, d) {
         var dp = a.filter(function (p) { return p.name.replace(/\s/g, '') === String(d.name).replace(/\s/g, ''); })[0];
         if (dp && !d.force) return resolve({ ok: false, error: 'duplicate', duplicate: dp });
         var t = { w: 0, k: 0 }; t[me] = d.temp || 0;
-        var np = { id: 'm' + Date.now(), url: d.url, source: detectSource(d.url), name: d.name, area: d.area, address: d.address, lat: d.lat, lng: d.lng, tag: d.tag, by: me, addedAt: new Date().toISOString().slice(0, 16).replace('T', ' '), wentAt: '', temp: t, mutual: false, memo: d.memo };
+        var np = { id: 'm' + Date.now(), url: d.url, source: detectSource(d.url), name: d.name, area: d.area, address: d.address, lat: d.lat, lng: d.lng, tag: d.tag, genre: GENRES.indexOf(d.genre) >= 0 ? d.genre : '', by: me, addedAt: new Date().toISOString().slice(0, 16).replace('T', ' '), wentAt: '', temp: t, mutual: false, memo: d.memo };
         a.push(np); mockSave(a); mockEv(me, 'add', np); return resolve({ ok: true, place: np });
       }
       var p = f(d.id); if (!p) return resolve({ ok: false, error: 'not_found' });
@@ -760,9 +783,10 @@ function showMe(pos) {
 }
 
 /* ---------- 直す・ごみ箱 ---------- */
-var MG = { p: null, busy: false };
+var MG = { p: null, busy: false, genre: '' };
+function renderMgGenre() { $('#mg-genre').innerHTML = genrePills(MG.genre, 'data-genre'); }
 function openManage(p) {
-  MG.p = p; $('#mg-name').value = p.name; $('#mg-area').value = p.area || ''; $('#mg-memo').value = p.memo || '';
+  MG.p = p; MG.genre = p.genre || ''; renderMgGenre(); $('#mg-name').value = p.name; $('#mg-area').value = p.area || ''; $('#mg-memo').value = p.memo || '';
   $('#mg-save').disabled = false; $('#mg-trash').disabled = false; $('#manage').hidden = false;
 }
 function closeManage() { $('#manage').hidden = true; MG.p = null; }
@@ -770,7 +794,7 @@ function saveManage() {
   var p = MG.p, name = $('#mg-name').value.trim(); if (!p || MG.busy) return;
   if (!name) return toast('お店の名前を入れてね');
   MG.busy = true; $('#mg-save').disabled = true; $('#mg-save').textContent = '保存中…';
-  call('edit', { id: p.id, name: name, area: $('#mg-area').value.trim(), memo: $('#mg-memo').value.trim() }).then(function (r) {
+  call('edit', { id: p.id, name: name, area: $('#mg-area').value.trim(), memo: $('#mg-memo').value.trim(), genre: MG.genre }).then(function (r) {
     if (!r.ok) throw new Error(r.error);
     replace(r.place); closeManage(); toast('直したよ');
   }).catch(function (e) { toast(ng(e && e.message === 'not_yours' ? '追加した人だけが直せるよ' : '保存できなかったよ。もう一度ためしてね')); })
@@ -788,6 +812,18 @@ function trashManage() {
   }).catch(function (e) { toast(ng(e && e.message === 'not_yours' ? '追加した人だけが消せるよ' : 'うまくいかなかったよ')); $('#mg-trash').disabled = false; })
     .then(function () { MG.busy = false; });
 }
+function copyText(txt, btn) {
+  var done = function () { var o = btn.textContent; btn.textContent = 'コピーしたよ'; setTimeout(function () { btn.textContent = o; }, 1400); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { toast(ng('コピーできなかったよ')); });
+  else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast(ng('コピーできなかったよ')); } ta.remove(); }
+}
+function openGuide() {
+  var t = S.token || '';
+  $('#gd-token-mask').textContent = t ? '（' + t.slice(0, 4) + '…）' : '';
+  var real = S.api && /^https:\/\/script\.google\.com\//.test(S.api);
+  $('#gd-copy-api').disabled = !real; $('#gd-copy-token').disabled = !t || t.indexOf('mock') === 0;
+  $('#guide').hidden = false;
+}
 function openTrash() {
   var ul = $('#trash-list'), items = S.trash || [];
   ul.innerHTML = items.map(function (x) {
@@ -798,8 +834,13 @@ function openTrash() {
 function bindManage() {
   $$('[data-close]', $('#manage')).forEach(function (b) { b.addEventListener('click', closeManage); });
   $$('[data-close]', $('#trash')).forEach(function (b) { b.addEventListener('click', function () { $('#trash').hidden = true; }); });
+  $('#mg-genre').addEventListener('click', function (e) { var b = e.target.closest('[data-genre]'); if (b) { MG.genre = MG.genre === b.dataset.genre ? '' : b.dataset.genre; renderMgGenre(); } });
   $('#mg-save').addEventListener('click', saveManage);
   $('#mg-trash').addEventListener('click', trashManage);
+  $$('[data-close]', $('#guide')).forEach(function (b) { b.addEventListener('click', function () { $('#guide').hidden = true; }); });
+  $('#btn-guide').addEventListener('click', openGuide);
+  $('#gd-copy-api').addEventListener('click', function () { copyText(S.api, this); });
+  $('#gd-copy-token').addEventListener('click', function () { copyText(S.token, this); });
   $('#btn-trash').addEventListener('click', function () { $('#btn-trash').textContent = 'ごみ箱を見る'; openTrash(); });
   $('#trash-list').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-id]'); if (!b || b.disabled) return; b.disabled = true; b.textContent = '戻してるよ…';

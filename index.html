@@ -14,16 +14,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=30">
-<link rel="stylesheet" href="css/base.css?v=30">
-<link rel="stylesheet" href="css/themes/std.css?v=30">
-<link rel="stylesheet" href="css/themes/retro.css?v=30">
-<link rel="stylesheet" href="css/themes/cherry.css?v=30">
-<link rel="stylesheet" href="css/themes/ribbon.css?v=30">
-<link rel="stylesheet" href="css/themes/puni.css?v=30">
-<link rel="stylesheet" href="css/themes/pop.css?v=30">
-<link rel="stylesheet" href="css/themes/cool.css?v=30">
-<link rel="stylesheet" href="css/swipe.css?v=30">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=31">
+<link rel="stylesheet" href="css/base.css?v=31">
+<link rel="stylesheet" href="css/themes/std.css?v=31">
+<link rel="stylesheet" href="css/themes/retro.css?v=31">
+<link rel="stylesheet" href="css/themes/cherry.css?v=31">
+<link rel="stylesheet" href="css/themes/ribbon.css?v=31">
+<link rel="stylesheet" href="css/themes/puni.css?v=31">
+<link rel="stylesheet" href="css/themes/pop.css?v=31">
+<link rel="stylesheet" href="css/themes/cool.css?v=31">
+<link rel="stylesheet" href="css/swipe.css?v=31">
 </head>
 <body>
 <div id="app" hidden>
@@ -41,6 +41,7 @@
         <input id="addr-q" type="text" autocomplete="off" enterkeyhint="search" placeholder="住所や駅名で地図をさがす" aria-label="住所や駅名で地図をさがす">
         <button class="go" id="addr-go" type="submit" aria-label="さがす"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M15.2 15.2L20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
       </form>
+      <button type="button" class="genre-now" id="genre-now" hidden></button>
       <div class="zoom">
         <button type="button" id="zoom-in" aria-label="拡大"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>
         <button type="button" id="zoom-out" aria-label="縮小"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>
@@ -58,6 +59,7 @@
         <button class="chip tool" id="sort-near" type="button">近い順</button>
         <button class="chip tool" id="only-mutual" type="button" aria-pressed="false">両想いだけ</button>
       </div>
+      <div class="filters genrebar" id="genrebar" hidden><span id="genre-filters"></span></div>
       <button type="button" class="swipe-banner" id="swipe-banner" hidden>
         <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
         <span id="swipe-banner-t">本音スワイプ</span>
@@ -122,6 +124,10 @@
       <legend>タグ</legend>
       <div class="pills" id="tag-pills"></div>
     </fieldset>
+    <fieldset class="field">
+      <legend>ジャンル</legend>
+      <div class="pills genre-pills" id="genre-pills"></div>
+    </fieldset>
     <div class="field">
       <span id="heart-label">いきたい度</span>
       <div class="hearts" id="add-hearts" role="group" aria-labelledby="heart-label"></div>
@@ -140,7 +146,7 @@
     <h2>きせかえ</h2>
   </header>
   <div class="theme-grid" id="theme-grid"></div>
-  <div class="foot"><button type="button" class="btn ghost" id="btn-trash">ごみ箱を見る</button><button type="button" class="btn primary" id="btn-theme-ok">このデザインにする</button></div>
+  <div class="foot"><div class="foot-row"><button type="button" class="btn ghost" id="btn-guide">かんたん追加</button><button type="button" class="btn ghost" id="btn-trash">ごみ箱を見る</button></div><button type="button" class="btn primary" id="btn-theme-ok">このデザインにする</button></div>
 </div>
 
 <!-- 初回：合言葉がないとき -->
@@ -178,6 +184,7 @@
     <label class="fld"><span>お店の名前</span><input id="mg-name" maxlength="80" autocomplete="off"></label>
     <label class="fld"><span>エリア</span><input id="mg-area" maxlength="40" autocomplete="off"></label>
     <label class="fld"><span>メモ</span><input id="mg-memo" maxlength="200" autocomplete="off"></label>
+    <fieldset class="fld"><span>ジャンル</span><div class="pills genre-pills" id="mg-genre"></div></fieldset>
     <button type="button" class="btn primary" id="mg-save">この内容で保存</button>
     <button type="button" class="btn ghost" id="mg-trash">ごみ箱に入れる</button>
   </div>
@@ -192,6 +199,35 @@
     </div>
     <ul id="trash-list" class="inbox-list"></ul>
     <p id="trash-empty" class="mini-note" hidden>ごみ箱は空だよ。入れてから30日は戻せるよ</p>
+  </div>
+</div>
+
+<div id="guide" class="sheet" hidden>
+  <div class="sheet-back" data-close></div>
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2>共有からかんたん追加</h2>
+      <button type="button" class="x" data-close aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+    </div>
+    <p class="gd-lead">Googleマップなどの共有ボタンから、1タップで「いきたい」に入るよ。iPhoneの「ショートカット」アプリで、1回だけ作ってね。</p>
+    <div class="gd-copy">
+      <div class="gd-row"><span>ウェブアプリのURL</span><button type="button" class="btn" id="gd-copy-api">コピー</button></div>
+      <div class="gd-row"><span>合言葉 <small id="gd-token-mask"></small></span><button type="button" class="btn" id="gd-copy-token">コピー</button></div>
+    </div>
+    <ol class="gd-steps">
+      <li><b>ショートカットを新しく作る</b>「ショートカット」アプリで右上の＋をおす。「ショートカットでどのような操作を…」の画面が出たら、右の「×」でとじる。</li>
+      <li><b>「URLの内容を取得」を入れる</b>検索で見つけて追加。URLに、上でコピーした<em>ウェブアプリのURL</em>をはる。方法は<em>POST</em>、本文を要求は<em>JSON</em>にする。</li>
+      <li><b>3つの項目を足す（すべて「テキスト」）</b><span class="gd-kv">action ＝ quickAdd</span><span class="gd-kv">token ＝ 上でコピーした合言葉</span><span class="gd-kv">text ＝ 変数の「ショートカットの入力」</span>textは文字を打たずに、キーボード上の変数バーから選ぶよ。</li>
+      <li><b>「辞書の値を取得」を入れる</b>キーに <em>message</em> と入れる（文字だけにしてね）。</li>
+      <li><b>「通知を表示」を入れる</b>中身を、変数の「辞書の値」にする。</li>
+      <li><b>共有メニューに出す</b>一番上の「受け取る」を<em>URLとテキストだけ</em>にして、下の「ⓘ」で<em>共有シートに表示</em>をオン。名前は「いきたいに追加」にしよう。</li>
+    </ol>
+    <p class="gd-use"><b>つかいかた</b>Googleマップでお店を開く → 共有 →「いきたいに追加」。数秒で「〇〇をいきたいに入れたよ」と通知が出るよ。</p>
+    <ul class="gd-note">
+      <li>場所が読み取れないリンク（Instagramなど）は「読み取れなかったよ」と出るよ。そのときは、いつも通りアプリから追加してね。</li>
+      <li>ジャンルは空のまま入るから、あとでえんぴつボタンから選んでね。</li>
+      <li>合言葉は人に見せないでね。かれのiPhoneには、かれの合言葉で同じものを作ってね。</li>
+    </ul>
   </div>
 </div>
 
@@ -241,7 +277,7 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="burst" class="burst" aria-hidden="true"></div>
 
-<script src="vendor/maplibre-gl.js?v=30"></script>
-<script src="app.js?v=30"></script>
+<script src="vendor/maplibre-gl.js?v=31"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>
