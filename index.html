@@ -14,21 +14,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=22">
-<link rel="stylesheet" href="css/base.css?v=22">
-<link rel="stylesheet" href="css/themes/std.css?v=22">
-<link rel="stylesheet" href="css/themes/retro.css?v=22">
-<link rel="stylesheet" href="css/themes/cherry.css?v=22">
-<link rel="stylesheet" href="css/themes/ribbon.css?v=22">
-<link rel="stylesheet" href="css/themes/puni.css?v=22">
-<link rel="stylesheet" href="css/themes/pop.css?v=22">
-<link rel="stylesheet" href="css/themes/cool.css?v=22">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=24">
+<link rel="stylesheet" href="css/base.css?v=24">
+<link rel="stylesheet" href="css/themes/std.css?v=24">
+<link rel="stylesheet" href="css/themes/retro.css?v=24">
+<link rel="stylesheet" href="css/themes/cherry.css?v=24">
+<link rel="stylesheet" href="css/themes/ribbon.css?v=24">
+<link rel="stylesheet" href="css/themes/puni.css?v=24">
+<link rel="stylesheet" href="css/themes/pop.css?v=24">
+<link rel="stylesheet" href="css/themes/cool.css?v=24">
+<link rel="stylesheet" href="css/swipe.css?v=24">
 </head>
 <body>
 <div id="app" hidden>
   <header class="top">
     <div class="who" id="who"></div>
     <div class="counts" id="counts"></div>
+    <button class="gear bell" id="btn-bell" type="button" aria-label="おしらせ"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><i class="badge" id="bell-badge" hidden></i></button>
     <button class="gear" id="btn-gear" type="button" aria-label="設定（きせかえ）"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </header>
 
@@ -55,6 +57,11 @@
         <button class="chip tool" id="sort-near" type="button">近い順</button>
         <button class="chip tool" id="only-mutual" type="button" aria-pressed="false">両想いだけ</button>
       </div>
+      <button type="button" class="swipe-banner" id="swipe-banner" hidden>
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+        <span id="swipe-banner-t">本音スワイプ</span>
+        <span class="sb-n" id="swipe-banner-n"></span>
+      </button>
       <ul id="list" class="cards"></ul>
       <p id="empty" class="empty" hidden></p>
       <button class="fab" id="fab-list" type="button" aria-label="場所を追加">
@@ -144,10 +151,44 @@
   </div>
 </div>
 
+<div id="inbox" class="sheet" hidden>
+  <div class="sheet-back" data-close></div>
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2>おしらせ</h2>
+      <button type="button" class="x" data-close aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+    </div>
+    <ul id="inbox-list" class="inbox-list"></ul>
+    <p id="inbox-empty" class="mini-note" hidden>まだおしらせはないよ</p>
+  </div>
+</div>
+
+<div id="swipe" class="swipe" role="dialog" aria-modal="true" aria-label="本音スワイプ" hidden>
+  <header class="swipe-top">
+    <button type="button" class="gear" id="swipe-close" aria-label="もどる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h2>本音スワイプ</h2>
+    <span class="count" id="swipe-count"></span>
+  </header>
+  <div class="swipe-stage" id="swipe-stage"></div>
+  <div class="swipe-actions" id="swipe-actions">
+    <button type="button" class="sw-btn no" data-ans="pass" aria-label="うーん（相手には見えない）">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><span>うーん</span>
+    </button>
+    <button type="button" class="sw-btn yes" data-ans="2" aria-label="行きたい">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span>行きたい</span>
+    </button>
+    <button type="button" class="sw-btn super" data-ans="3" aria-label="めっちゃ行きたい">
+      <svg width="30" height="28" viewBox="0 0 34 24" aria-hidden="true"><g fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path transform="translate(-1 3) scale(.62)" d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/><path transform="translate(21 3) scale(.62)" d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/><path transform="translate(10 -2) scale(.8)" d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></g></svg><span>めっちゃ</span>
+    </button>
+  </div>
+  <p class="swipe-hint" id="swipe-hint"></p>
+  <div class="sw-match" id="sw-match" hidden role="status"></div>
+</div>
+
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="burst" class="burst" aria-hidden="true"></div>
 
-<script src="vendor/maplibre-gl.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="vendor/maplibre-gl.js?v=24"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

@@ -1,0 +1,72 @@
+/* お知らせ・本音スワイプ（全きせかえ共通。色と線は base の変数に従う） */
+.bell{position:relative}
+.bell .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border:var(--line);border-radius:999px;background:var(--heart);color:#fff;font-size:12px;font-weight:900;line-height:16px;text-align:center;font-style:normal;box-sizing:border-box}
+.top .bell{margin-left:auto}
+.top .bell+.gear{margin-left:0}
+.top .counts{margin-left:0}
+
+.inbox-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ib-item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;padding:10px 14px;background:var(--white);border:var(--line);border-radius:18px;box-shadow:var(--shadow);color:var(--ink);font:inherit;transition:transform 160ms var(--ease),box-shadow 160ms var(--ease)}
+.ib-item:active{transform:translateY(3px) scale(.99);box-shadow:0 0 0 var(--ink)}
+.ib-item:disabled{opacity:.6}
+.ib-item.fresh{background:var(--accent);color:var(--accent-ink)}
+.ib-t{flex:1;font-size:15px;line-height:1.5;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.ib-time{flex:none;font-size:13px;opacity:.75;white-space:nowrap}
+
+.swipe-banner{width:100%;display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 16px;margin:0 0 14px;background:var(--primary);color:var(--primary-ink);border:var(--line);border-radius:20px;box-shadow:var(--shadow);font:inherit;font-weight:900;font-size:15px;text-align:left;transition:transform 160ms var(--ease),box-shadow 160ms var(--ease)}
+.swipe-banner:active{transform:translateY(3px) scale(.99);box-shadow:0 0 0 var(--ink)}
+.swipe-banner svg{flex:none}
+.swipe-banner #swipe-banner-t{flex:1;min-width:0;line-height:1.4}
+.sb-n{flex:none;padding:4px 12px;border:var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-size:13px}
+
+.swipe{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) var(--s2) calc(env(safe-area-inset-bottom) + 14px);touch-action:none;user-select:none;-webkit-user-select:none}
+.swipe-top{display:flex;align-items:center;gap:var(--s1)}
+.swipe-top h2{flex:1;margin:0;font-size:20px;font-weight:900;text-align:center}
+.swipe-top .count{min-width:64px;justify-content:center}
+.swipe-stage{position:relative;flex:1;min-height:0;margin:14px 0;display:grid;place-items:center}
+.sw-card{position:absolute;width:100%;max-width:340px;min-height:380px;max-height:100%;padding:20px 20px 22px;box-sizing:border-box;display:grid;align-content:center;gap:10px;background:var(--card-bg,var(--white));border:var(--line);border-radius:var(--r,28px);box-shadow:var(--shadow);cursor:grab;will-change:transform;--sy:0;--sr:0;--sl:0}
+.sw-card[data-tag=want]{background:var(--want,var(--white))}
+.sw-card[data-tag=again]{background:var(--again,var(--white))}
+.sw-card[data-pos=next]{transform:translateY(14px) scale(.94);opacity:.9;pointer-events:none;background:var(--white)}
+.sw-card.drag{cursor:grabbing;transition:none}
+.sw-card.fly{transition:transform 260ms cubic-bezier(.23,1,.32,1),opacity 260ms ease-out}
+.sw-card:not(.drag):not(.fly){transition:transform 220ms cubic-bezier(.23,1,.32,1)}
+.sw-by{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px}
+.sw-name{margin:4px 0 0;font-size:26px;line-height:1.35;font-weight:900;overflow-wrap:anywhere}
+.sw-area{margin:0;font-size:16px;line-height:1.5}
+.sw-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.sw-tag,.sw-src{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border:var(--line);border-radius:999px;background:var(--white);font-size:13px;font-weight:900}
+.sw-memo{margin:6px 0 0;font-size:15px;line-height:1.6;padding:10px 12px;background:var(--white);border:var(--line);border-radius:14px}
+
+.sw-stamp{position:absolute;top:18px;padding:4px 14px;border:3px solid var(--ink);border-radius:12px;background:var(--white);font-size:20px;font-weight:900;opacity:0;pointer-events:none}
+.sw-stamp.yes{left:16px;transform:rotate(-10deg);opacity:var(--sr)}
+.sw-stamp.no{right:16px;transform:rotate(10deg);opacity:var(--sl)}
+.sw-stamp.super{left:50%;top:14px;transform:translateX(-50%) rotate(-4deg);opacity:var(--sy)}
+
+.swipe-actions{display:flex;justify-content:center;gap:14px}
+.sw-btn{flex:1;max-width:112px;min-height:76px;display:grid;place-items:center;align-content:center;gap:2px;border:var(--line);border-radius:24px;background:var(--white);color:var(--ink);box-shadow:var(--shadow);font:inherit;font-size:13px;font-weight:900;transition:transform 160ms var(--ease),box-shadow 160ms var(--ease)}
+.sw-btn:active{transform:translateY(4px) scale(.97);box-shadow:0 0 0 var(--ink)}
+.sw-btn.yes{background:var(--primary);color:var(--primary-ink)}
+.sw-btn.super{background:var(--heart);color:#fff}
+.swipe-hint{margin:12px 0 0;text-align:center;font-size:13px;line-height:1.5;color:var(--muted)}
+
+.sw-done{text-align:center;display:grid;gap:12px;justify-items:center;padding:0 var(--s2)}
+.sw-done-t{margin:0;font-size:24px;font-weight:900}
+.sw-done-s{margin:0;font-size:15px;line-height:1.6}
+
+.sw-match{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(74,38,48,.45);padding:var(--s2);animation:fade 200ms ease-out both}
+.sw-match-card{width:100%;max-width:320px;display:grid;gap:12px;justify-items:center;text-align:center;padding:24px 20px;background:var(--white);border:var(--line);border-radius:var(--r,28px);box-shadow:var(--shadow);animation:swpop 380ms cubic-bezier(.34,1.4,.64,1) both}
+.sw-match-ava{display:flex;align-items:center;gap:6px}
+.sw-match-ava .avatar{width:56px;height:56px}
+.sw-match-ava .avatar svg{width:36px;height:36px}
+.sw-match-t{margin:0;font-size:22px;font-weight:900}
+.sw-match-n{margin:0;font-size:17px;line-height:1.5;overflow-wrap:anywhere}
+@keyframes swpop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.sw-card.fly{transition-duration:1ms}.sw-match-card{animation:none}}
+@media (max-height:640px){.sw-card{min-height:240px}.sw-name{font-size:22px}.sw-btn{min-height:64px}}
+
+.swipe-top .count:empty{visibility:hidden}
+.swipe-hint{padding:0 var(--s1)}
+.who{flex:none;white-space:nowrap}
+.top .counts{min-width:0;gap:4px}
+.top .count{padding-left:6px;padding-right:6px}

@@ -132,7 +132,7 @@ function refresh(first) {
       if (r.error === 'unauthorized') { lsDel('fl.t'); lsDel('fl.api'); $('#app').hidden = true; $('#gate').hidden = false; return; }
       throw new Error(r.error);
     }
-    S.me = r.me; S.names = r.names; S.places = r.places;
+    S.me = r.me; S.names = r.names; S.places = r.places; S.inbox = r.inbox || []; S.inboxNew = r.inboxNew || 0;
     lsSet('fl.cache', JSON.stringify({ places: S.places, me: S.me, names: S.names }));
     renderAll();
     if (first) fitAll();
@@ -448,7 +448,7 @@ function renderList() {
 }
 
 /* ---------- render all ---------- */
-function renderAll() { renderTop(); renderPins(); renderCard(); renderList(); }
+function renderAll() { renderTop(); renderPins(); renderCard(); renderList(); renderBell(); renderBanner(); }
 
 /* ---------- tabs / events ---------- */
 function showView(v) {
@@ -561,7 +561,10 @@ function autoFill(text) {
   return call('resolve', { text: text }).then(function (r) {
     if (seq !== resolveSeq) return;
     if (!r.ok) throw new Error(r.error === 'unknown_action' ? 'GASが古いみたい（新バージョンで再デプロイしてね）' : (r.message || r.error || 'error'));
-    if (!r.found) return setResolveNote('読み取れなかったよ。店名を入れてね' + (r.error ? '（' + r.error + '）' : r.dbg ? '（' + r.dbg + '）' : ''));
+    if (!r.found) {
+      if (/^HTTP 4/.test(r.dbg || '')) return setResolveNote((r.source || 'このサイト') + 'は自動で読めなかったよ。店名を入れて「場所をさがす」をおしてね（リンクはそのまま保存されるよ）');
+      return setResolveNote('読み取れなかったよ。店名を入れてね' + (r.error ? '（' + r.error + '）' : r.dbg ? '（' + r.dbg + '）' : ''));
+    }
     if (r.url && /^https?:/.test(r.url)) { $('#f-url').value = r.url; var s = detectSource(r.url), c = $('#src-chip'); c.hidden = !s; c.textContent = s; }
     if (r.name && !$('#f-name').value.trim()) $('#f-name').value = r.name;
     var ar = areaFromAddress(r.address);
@@ -680,7 +683,9 @@ function mockLoad() {
     ['焼き菓子 ぽかぽか', '代田', 35.6575, 139.6623, 'want', 'k', 0, 2, 'Instagram'],
     ['イタリアン ミモザ', '池ノ上', 35.6656, 139.6747, 'want', 'w', 1, 0, 'ぐるなび'],
     ['ラーメン ひなた', '東北沢', 35.6667, 139.6600, 'went', 'k', 1, 1, '食べログ'],
-    ['パン屋 くるみ', '梅ヶ丘', 35.6628, 139.6459, 'again', 'w', 3, 3, 'Instagram']
+    ['パン屋 くるみ', '梅ヶ丘', 35.6628, 139.6459, 'again', 'w', 3, 3, 'Instagram'],
+    ['古道具カフェ はなぐ', '三軒茶屋', 35.6431, 139.6688, 'want', 'w', 2, 0, 'Instagram'],
+    ['かき氷 ゆきうさぎ', '下北沢', 35.6615, 139.6674, 'want', 'w', 3, 0, 'Instagram']
   ];
   return seed.map(function (s, i) {
     return { id: 'm' + i, url: 'https://example.com/' + i, source: s[8], name: s[0], area: s[1], address: '', lat: s[2], lng: s[3], tag: s[4], by: s[5],
@@ -688,12 +693,20 @@ function mockLoad() {
   });
 }
 function mockSave(a) { lsSet('fl.mock', JSON.stringify(a)); }
+function lsJson(k) { try { return JSON.parse(lsGet(k) || '[]'); } catch (e) { return []; } }
+function mockEv(who, type, p) { var e = lsJson('fl.mock.ev'); e.push({ ms: Date.now(), who: who, type: type, placeId: p.id, name: p.name }); lsSet('fl.mock.ev', JSON.stringify(e.slice(-60))); }
 function mockCall(action, d) {
   return new Promise(function (resolve) {
     setTimeout(function () {
       var me = S.token === 'mock-k' ? 'k' : 'w', names = { w: 'はるか', k: 'かれ' }, a = mockLoad();
       var f = function (id) { return a.filter(function (p) { return p.id === id; })[0]; };
-      if (action === 'list') return resolve({ ok: true, me: me, names: names, places: a });
+      if (action === 'list') {
+        var evs = lsJson('fl.mock.ev'), seenMs = Number(lsGet('fl.mock.seen.' + me)) || 0;
+        var items = evs.filter(function (e) { return e.who !== me; }).reverse().slice(0, 30).map(function (e) { return { ms: e.ms, who: e.who, type: e.type, placeId: e.placeId, name: e.name, seen: e.ms <= seenMs }; });
+        a.forEach(function (p) { p.passMine = !!(p.pass && p.pass[me]); });
+        return resolve({ ok: true, me: me, names: names, places: a, inbox: items, inboxNew: items.filter(function (x) { return !x.seen; }).length });
+      }
+      if (action === 'inboxSeen') { lsSet('fl.mock.seen.' + me, String(Date.now())); return resolve({ ok: true }); }
       if (action === 'search') {
         var dup = a.filter(function (p) { return p.name.replace(/\s/g, '') === String(d.name).replace(/\s/g, ''); })[0];
         return resolve({ ok: true, duplicate: dup || null, candidates: d.name === 'なし' ? [] : [{ address: '東京都世田谷区代沢', lat: 35.6620, lng: 139.6680 }] });
@@ -708,14 +721,177 @@ function mockCall(action, d) {
         if (dp && !d.force) return resolve({ ok: false, error: 'duplicate', duplicate: dp });
         var t = { w: 0, k: 0 }; t[me] = d.temp || 0;
         var np = { id: 'm' + Date.now(), url: d.url, source: detectSource(d.url), name: d.name, area: d.area, address: d.address, lat: d.lat, lng: d.lng, tag: d.tag, by: me, addedAt: new Date().toISOString().slice(0, 16).replace('T', ' '), wentAt: '', temp: t, mutual: false, memo: d.memo };
-        a.push(np); mockSave(a); return resolve({ ok: true, place: np });
+        a.push(np); mockSave(a); mockEv(me, 'add', np); return resolve({ ok: true, place: np });
       }
       var p = f(d.id); if (!p) return resolve({ ok: false, error: 'not_found' });
-      if (action === 'setTag') { p.tag = d.tag; }
-      if (action === 'setTemp') { var was = p.mutual; p.temp[me] = d.temp; p.mutual = p.temp.w >= 1 && p.temp.k >= 1; mockSave(a); return resolve({ ok: true, mutualNow: !was && p.mutual, place: p }); }
+      if (action === 'setTag') { p.tag = d.tag; if (d.tag === 'went') mockEv(me, 'went', p); }
+      if (action === 'setTemp' && d.pass) { p.pass = p.pass || {}; p.pass[me] = true; p.temp[me] = 0; p.mutual = false; p.passMine = true; mockSave(a); return resolve({ ok: true, mutualNow: false, place: p }); }
+      if (action === 'setTemp') { var was = p.mutual; if (p.pass) p.pass[me] = false; p.temp[me] = d.temp; p.mutual = p.temp.w >= 1 && p.temp.k >= 1; p.passMine = false; if (!was && p.mutual) mockEv(me, 'mutual', p); mockSave(a); return resolve({ ok: true, mutualNow: !was && p.mutual, place: p }); }
       mockSave(a); resolve({ ok: true, place: p });
     }, 250);
   });
+}
+
+/* ---------- お知らせ（アプリ内） ---------- */
+S.inbox = []; S.inboxNew = 0;
+function renderBell() {
+  var b = $('#bell-badge'); if (!b) return;
+  b.hidden = !S.inboxNew; b.textContent = S.inboxNew > 9 ? '9+' : String(S.inboxNew);
+  $('#btn-bell').setAttribute('aria-label', S.inboxNew ? 'おしらせ（新しい' + S.inboxNew + '件）' : 'おしらせ');
+}
+function ago(ms) {
+  var m = Math.floor((Date.now() - ms) / 60000);
+  if (m < 1) return 'たった今'; if (m < 60) return m + '分前';
+  var h = Math.floor(m / 60); if (h < 24) return h + '時間前';
+  var d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate();
+}
+var INBOX_TEXT = {
+  add: function (n, who) { return '<b>' + esc(S.names[who]) + '</b>が「' + esc(n) + '」を追加したよ'; },
+  mutual: function (n) { return '「' + esc(n) + '」は、ふたりとも行きたい場所になったよ'; },
+  went: function (n) { return '「' + esc(n) + '」が「2人で行った」になったよ'; }
+};
+function openInbox() {
+  var ul = $('#inbox-list'), items = S.inbox || [];
+  ul.innerHTML = items.map(function (x, i) {
+    var f = INBOX_TEXT[x.type]; if (!f) return '';
+    var ok = !!byId(x.placeId);
+    return '<li><button type="button" class="ib-item' + (x.seen ? '' : ' fresh') + '" data-id="' + esc(x.placeId) + '"' + (ok ? '' : ' disabled') + '>' +
+      avatar(x.who) + '<span class="ib-t">' + f(x.name, x.who) + '</span><time class="ib-time">' + ago(x.ms) + '</time></button></li>';
+  }).join('');
+  $('#inbox-empty').hidden = items.length > 0;
+  $('#inbox').hidden = false;
+  if (S.inboxNew) {
+    S.inboxNew = 0; renderBell();
+    call('inboxSeen').catch(function () {});
+  }
+}
+function closeInbox() { $('#inbox').hidden = true; }
+
+/* ---------- 本音スワイプ ---------- */
+var SW = { queue: [], i: 0, drag: null, busy: false, answered: 0 };
+function swipeCandidates() {
+  return S.places.filter(function (p) { return p.by !== S.me && p.tag !== 'went' && !p.passMine && !(p.temp[S.me] >= 1); });
+}
+function renderBanner() {
+  var b = $('#swipe-banner'); if (!b) return;
+  var n = swipeCandidates().length;
+  b.hidden = n === 0;
+  $('#swipe-banner-n').textContent = 'あと' + n + '件';
+  $('#swipe-banner-t').textContent = S.names[other()] + 'が追加した場所は？';
+}
+function swipeCardHtml(p, pos) {
+  var t = TAGS[p.tag] || TAGS.want;
+  return '<div class="sw-card" data-pos="' + pos + '" data-tag="' + p.tag + '" data-id="' + esc(p.id) + '">' +
+    '<div class="sw-stamp yes" aria-hidden="true">行きたい</div><div class="sw-stamp super" aria-hidden="true">めっちゃ！</div><div class="sw-stamp no" aria-hidden="true">うーん</div>' +
+    '<div class="sw-by">' + avatar(p.by) + '<span>' + esc(S.names[p.by]) + 'が追加</span></div>' +
+    '<h3 class="sw-name">' + esc(p.name) + '</h3>' +
+    '<p class="sw-area">' + esc(p.area || p.address || '') + '</p>' +
+    '<div class="sw-meta"><span class="sw-tag">' + tagIcon(p.tag, 14) + esc(t.label) + '</span>' + (p.source ? '<span class="sw-src">' + esc(p.source) + '</span>' : '') + '</div>' +
+    (p.memo ? '<p class="sw-memo">' + esc(p.memo) + '</p>' : '') +
+  '</div>';
+}
+function renderSwipe() {
+  var st = $('#swipe-stage'), left = SW.queue.length - SW.i;
+  $('#swipe-count').textContent = left > 0 ? 'あと' + left + '件' : '';
+  if (left <= 0) {
+    st.innerHTML = '<div class="sw-done"><p class="sw-done-t">ぜんぶ答えたよ</p><p class="sw-done-s">' + (SW.answered ? S.names[other()] + 'にも、あなたの本音が届くよ' : '') + '</p><button type="button" class="btn primary" id="sw-done-btn">もどる</button></div>';
+    $('#swipe-actions').hidden = true; $('#swipe-hint').textContent = '';
+    $('#sw-done-btn').addEventListener('click', closeSwipe);
+    return;
+  }
+  $('#swipe-actions').hidden = false;
+  var html = '';
+  if (left > 1) html += swipeCardHtml(SW.queue[SW.i + 1], 'next');
+  html += swipeCardHtml(SW.queue[SW.i], 'top');
+  st.innerHTML = html;
+  $('#swipe-hint').textContent = '右＝行きたい　上＝めっちゃ　左＝うーん（内緒）';
+}
+function openSwipe() {
+  SW.queue = swipeCandidates(); SW.i = 0; SW.busy = false; SW.answered = 0;
+  if (!SW.queue.length) return toast('いまは答える場所がないよ');
+  $('#swipe').hidden = false; $('#sw-match').hidden = true;
+  renderSwipe();
+  setTimeout(function () { var b = $('#swipe-close'); b && b.focus({ preventScroll: true }); }, 50);
+}
+function closeSwipe() { $('#swipe').hidden = true; renderAll(); }
+function swipeTop() { return $('#swipe-stage .sw-card[data-pos=top]'); }
+function swipeAnswer(ans) {
+  if (SW.busy) return;
+  var el = swipeTop(); if (!el) return;
+  var p = byId(el.dataset.id); if (!p) return;
+  SW.busy = true;
+  var w = window.innerWidth;
+  var to = ans === 'pass' ? [-w * 1.3, 40, -18] : ans === '3' ? [0, -window.innerHeight, 0] : [w * 1.3, 40, 18];
+  el.classList.add('fly'); el.dataset.ans = ans;
+  el.style.transform = 'translate(' + to[0] + 'px,' + to[1] + 'px) rotate(' + to[2] + 'deg)';
+  el.style.opacity = '0';
+  SW.answered++;
+  var lv = ans === 'pass' ? 0 : Number(ans), prev = p.temp[S.me], wasMutual = p.mutual;
+  if (ans === 'pass') { p.passMine = true; }
+  else { p.temp[S.me] = lv; p.mutual = p.temp.w >= 1 && p.temp.k >= 1; p.passMine = false; }
+  var done = function () { SW.i++; SW.busy = false; renderSwipe(); };
+  setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 260);
+  call('setTemp', ans === 'pass' ? { id: p.id, pass: true } : { id: p.id, temp: lv }).then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    if (r.place) { S.places = S.places.map(function (x) { return x.id === r.place.id ? r.place : x; }); }
+    if (r.mutualNow || (!wasMutual && p.mutual && ans !== 'pass')) swipeMatch(p);
+    lsSet('fl.cache', JSON.stringify({ places: S.places, me: S.me, names: S.names }));
+  }).catch(function () {
+    if (ans === 'pass') p.passMine = false; else { p.temp[S.me] = prev; p.mutual = wasMutual; }
+    toast(ng('保存できなかったよ。もう一度ためしてね'));
+  });
+}
+function swipeMatch(p) {
+  var m = $('#sw-match');
+  m.innerHTML = '<div class="sw-match-card"><div class="sw-match-ava">' + avatar('w') + '<span class="sw-match-heart" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24"><path d="' + HEART_PATH + '" fill="var(--heart)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg></span>' + avatar('k') + '</div>' +
+    '<p class="sw-match-t">ふたりとも行きたい！</p><p class="sw-match-n">' + esc(p.name) + '</p>' +
+    '<button type="button" class="btn primary" id="sw-match-ok">つづける</button></div>';
+  m.hidden = false; burst();
+  $('#sw-match-ok').addEventListener('click', function () { m.hidden = true; var b = $('#swipe-actions button'); b && b.focus({ preventScroll: true }); });
+  $('#sw-match-ok').focus({ preventScroll: true });
+}
+function bindInboxSwipe() {
+  $('#btn-bell').addEventListener('click', openInbox);
+  $$('[data-close]', $('#inbox')).forEach(function (b) { b.addEventListener('click', closeInbox); });
+  $('#inbox-list').addEventListener('click', function (e) {
+    var b = e.target.closest('.ib-item'); if (!b || b.disabled) return;
+    var id = b.dataset.id; closeInbox(); showView('map'); select(id); var p = byId(id); if (p) fitOne(p);
+  });
+  $('#swipe-banner').addEventListener('click', openSwipe);
+  $('#swipe-close').addEventListener('click', closeSwipe);
+  $('#swipe-actions').addEventListener('click', function (e) { var b = e.target.closest('[data-ans]'); if (b) swipeAnswer(b.dataset.ans); });
+  document.addEventListener('keydown', function (e) {
+    if ($('#swipe').hidden || !$('#sw-match').hidden) { if (!$('#inbox').hidden && e.key === 'Escape') closeInbox(); return; }
+    if (e.key === 'ArrowRight') swipeAnswer('2'); else if (e.key === 'ArrowUp') swipeAnswer('3'); else if (e.key === 'ArrowLeft') swipeAnswer('pass'); else if (e.key === 'Escape') closeSwipe();
+  });
+  var st = $('#swipe-stage');
+  st.addEventListener('pointerdown', function (e) {
+    var el = swipeTop(); if (!el || SW.busy || !el.contains(e.target)) return;
+    SW.drag = { x: e.clientX, y: e.clientY, t: Date.now(), el: el, id: e.pointerId };
+    el.classList.remove('fly'); el.classList.add('drag');
+    try { el.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  st.addEventListener('pointermove', function (e) {
+    var d = SW.drag; if (!d || e.pointerId !== d.id) return;
+    var dx = e.clientX - d.x, dy = e.clientY - d.y;
+    d.dx = dx; d.dy = dy;
+    d.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (dx / 18) + 'deg)';
+    var up = dy < -40 && Math.abs(dy) > Math.abs(dx);
+    d.el.style.setProperty('--sy', up ? Math.min(1, -dy / 100) : 0);
+    d.el.style.setProperty('--sr', !up && dx > 0 ? Math.min(1, dx / 90) : 0);
+    d.el.style.setProperty('--sl', !up && dx < 0 ? Math.min(1, -dx / 90) : 0);
+  });
+  function end(e) {
+    var d = SW.drag; if (!d || (e && e.pointerId !== d.id)) return;
+    SW.drag = null; d.el.classList.remove('drag');
+    var dx = d.dx || 0, dy = d.dy || 0, v = Math.max(Math.abs(dx), Math.abs(dy)) / Math.max(1, Date.now() - d.t);
+    var up = dy < -90 && Math.abs(dy) > Math.abs(dx);
+    if (up || (v > 0.6 && dy < -40 && Math.abs(dy) > Math.abs(dx))) return swipeAnswer('3');
+    if (dx > 90 || (v > 0.6 && dx > 30)) return swipeAnswer('2');
+    if (dx < -90 || (v > 0.6 && dx < -30)) return swipeAnswer('pass');
+    d.el.style.transform = ''; d.el.style.setProperty('--sy', 0); d.el.style.setProperty('--sr', 0); d.el.style.setProperty('--sl', 0);
+  }
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
 }
 
 boot();
@@ -794,6 +970,7 @@ function closeSettings(revert) {
 }
 function initSettings() {
   $('#btn-gear').addEventListener('click', openSettings);
+  bindInboxSwipe();
   $('#settings-back').addEventListener('click', function () { closeSettings(true); });
   $('#theme-grid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return;
