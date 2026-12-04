@@ -353,10 +353,10 @@ function renderCard() {
     '<div class="pc-top">' +
       '<div class="pc-ico" data-tag="' + p.tag + '" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</div>' +
       '<div style="min-width:0;flex:1"><h3 class="pc-name">' + esc(p.name) + '</h3>' +
-      '<p class="pc-meta">' + esc([p.genre, p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></div>' +
+      '<p class="pc-meta">' + esc([p.genre, p.area].filter(Boolean).join(' ・ ')) + '</p></div>' +
       (p.mutual ? '<span class="badge-mutual' + (S.pulse.mutual ? ' new' : '') + '">' + heartSvg(true, 14) + '両想い</span>' : '') +
-      (p.by === S.me ? '<button type="button" class="pc-close pc-edit" data-act="manage" aria-label="直す・ごみ箱"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>' : '') +
-      '<button type="button" class="pc-close" data-act="close" aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>' +
+      '<div class="pc-btns">' + (p.by === S.me ? '<button type="button" class="pc-close pc-edit" data-act="manage" aria-label="直す・ごみ箱"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>' : '') +
+      '<button type="button" class="pc-close" data-act="close" aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>' + '</div>' +
     '</div>' +
     '<div class="pills" role="group" aria-label="タグ">' +
       Object.keys(TAGS).map(function (k) {
@@ -455,7 +455,7 @@ function renderList() {
     var t = TAGS[p.tag];
     return '<li><button type="button" class="card' + (S.firstListRender ? '' : ' still') + '" data-tag="' + p.tag + '" style="--i:' + Math.min(i, 8) + '" data-id="' + esc(p.id) + '" data-title="' + esc(p.name) + '">' +
       '<span class="pc-ico" data-tag="' + p.tag + '" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</span>' +
-      '<span class="info"><h3>' + esc(p.name) + '</h3><p class="m"><span class="tagchip">' + t.label + '</span>' + esc([p.genre, p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></span>' +
+      '<span class="info"><h3>' + esc(p.name) + '</h3><p class="m"><span class="tagchip">' + t.label + '</span>' + esc([p.genre, p.area, p.source].filter(Boolean).join(' ・ ')) + '</p></span>' +
       (S.near && S.pos ? '<span class="dist">' + fmtDist(p._d) + '</span>' : '') +
       (p.mutual ? '<span aria-label="両想い">' + heartSvg(true, 24) + '</span>' : '') +
       '</button></li>';
@@ -585,7 +585,7 @@ function autoFill(text) {
   setResolveNote('リンクから名前と場所をさがしてるよ…');
   return call('resolve', { text: text }).then(function (r) {
     if (seq !== resolveSeq) return;
-    if (!r.ok) throw new Error(r.error === 'unknown_action' ? 'GASが古いみたい（新バージョンで再デプロイしてね）' : (r.message || r.error || 'error'));
+    if (!r.ok) throw new Error(r.error === 'unknown_action' ? 'アプリの裏側が古いみたい。作った人に更新してもらってね' : (r.message || r.error || 'error'));
     if (!r.found) {
       if (/^HTTP 4/.test(r.dbg || '')) return setResolveNote((r.source || 'このサイト') + 'は自動で読めなかったよ。店名を入れて「場所をさがす」をおしてね（リンクはそのまま保存されるよ）');
       return setResolveNote('読み取れなかったよ。店名を入れてね' + (r.error ? '（' + r.error + '）' : r.dbg ? '（' + r.dbg + '）' : ''));
@@ -808,7 +808,7 @@ function trashManage() {
     S.trash = [{ id: p.id, name: p.name, area: p.area, ms: Date.now() }].concat(S.trash || []);
     S.places = S.places.filter(function (x) { return x.id !== p.id; });
     lsSet('fl.cache', JSON.stringify({ places: S.places, me: S.me, names: S.names }));
-    closeManage(); if (S.sel === p.id) S.sel = null; renderAll(); toast('ごみ箱に入れたよ。きせかえの画面から戻せるよ');
+    closeManage(); if (S.sel === p.id) S.sel = null; renderAll(); toast('ごみ箱に入れたよ。「せってい」のごみ箱から戻せるよ');
   }).catch(function (e) { toast(ng(e && e.message === 'not_yours' ? '追加した人だけが消せるよ' : 'うまくいかなかったよ')); $('#mg-trash').disabled = false; })
     .then(function () { MG.busy = false; });
 }
@@ -862,7 +862,7 @@ function openMemory(p) {
   $('#mem-theirs-who').innerHTML = avatar(o) + '<span>' + esc(S.names[o]) + 'のひとこと</span>';
   var t = $('#mem-theirs-t');
   if (m.theirs) { t.textContent = m.theirs; t.className = 'mem-theirs-t'; }
-  else if (m.theirsWrote) { t.textContent = S.names[o] + 'もひとこと書いたよ。あなたが書くと見られるよ'; t.className = 'mem-theirs-t hint'; }
+  else if (m.theirsWrote) { t.textContent = S.names[o] + 'もひとこと書いたよ。あなたも書くと見られるよ'; t.className = 'mem-theirs-t hint'; }
   else { t.textContent = 'まだ書いてないよ'; t.className = 'mem-theirs-t hint'; }
   $('#mem-save').disabled = false; $('#mem-save').textContent = 'ひとことを保存';
   $('#memory').hidden = false;
