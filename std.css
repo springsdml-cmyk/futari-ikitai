@@ -1,7 +1,0 @@
-/* きせかえ：標準（このファイルだけを直せばこのデザインだけが変わる） */
-html[data-theme=std] #app .card, html[data-theme=std] #app .place-card{--card-bg:#fff}
-/* v21 台紙の色はタグの色 */
-html[data-theme=std] #app .card[data-tag=want], html[data-theme=std] #app .place-card[data-tag=want]{--card-bg:#FFF0F5}
-html[data-theme=std] #app .card[data-tag=went], html[data-theme=std] #app .place-card[data-tag=went]{--card-bg:#EEF8F0}
-html[data-theme=std] #app .card[data-tag=again], html[data-theme=std] #app .place-card[data-tag=again]{--card-bg:#FFF8DF}
-
