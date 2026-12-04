@@ -86,3 +86,14 @@
 .mem-theirs-t.hint{font-size:14px;color:var(--muted)}
 #mem-save{width:100%;margin-top:4px}
 .pc-actions .btn{white-space:nowrap;padding-left:12px;padding-right:12px;font-size:14px}
+
+/* 直す・ごみ箱 */
+.pc-edit{margin-left:auto;margin-right:-6px}
+.pc-edit+.pc-close{margin-left:-6px}
+.fld{display:grid;gap:6px;margin:0 0 12px;font-weight:900;font-size:14px}
+.fld input{min-height:48px;padding:0 14px;border:var(--line);border-radius:14px;background:var(--white);color:var(--ink);font:inherit;font-size:16px}
+#manage .btn{width:100%;margin-top:8px}
+#trash .ib-item small{font-weight:700;opacity:.75}
+#trash .ib-item .btn{flex:none}
+.settings .foot{display:grid;gap:10px}
+#trash,#manage{z-index:1200}

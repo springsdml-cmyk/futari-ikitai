@@ -132,7 +132,7 @@ function refresh(first) {
       if (r.error === 'unauthorized') { lsDel('fl.t'); lsDel('fl.api'); $('#app').hidden = true; $('#gate').hidden = false; return; }
       throw new Error(r.error);
     }
-    S.me = r.me; S.names = r.names; S.places = r.places; S.inbox = r.inbox || []; S.inboxNew = r.inboxNew || 0; S.push = r.push || { ready: false };
+    S.me = r.me; S.names = r.names; S.places = r.places; S.inbox = r.inbox || []; S.inboxNew = r.inboxNew || 0; S.push = r.push || { ready: false }; S.trash = r.trash || [];
     lsSet('fl.cache', JSON.stringify({ places: S.places, me: S.me, names: S.names }));
     renderAll();
     if (first) fitAll();
@@ -351,6 +351,7 @@ function renderCard() {
       '<div style="min-width:0;flex:1"><h3 class="pc-name">' + esc(p.name) + '</h3>' +
       '<p class="pc-meta">' + esc([p.source, p.area].filter(Boolean).join(' ・ ')) + '</p></div>' +
       (p.mutual ? '<span class="badge-mutual' + (S.pulse.mutual ? ' new' : '') + '">' + heartSvg(true, 14) + '両想い</span>' : '') +
+      (p.by === S.me ? '<button type="button" class="pc-close pc-edit" data-act="manage" aria-label="直す・ごみ箱"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>' : '') +
       '<button type="button" class="pc-close" data-act="close" aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>' +
     '</div>' +
     '<div class="pills" role="group" aria-label="タグ">' +
@@ -371,6 +372,7 @@ function renderCard() {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'close') return select(null);
     if (b.dataset.act === 'memory') return openMemory(p);
+    if (b.dataset.act === 'manage') return openManage(p);
     if (b.dataset.act === 'hearts') { S.heartOpen = !S.heartOpen; return renderCard(); }
     if (b.dataset.lv) {
       var lv = +b.dataset.lv, cur = p.temp[S.me], nv = cur === lv ? lv - 1 : lv;
@@ -701,13 +703,22 @@ function mockCall(action, d) {
       var me = S.token === 'mock-k' ? 'k' : 'w', names = { w: 'はるか', k: 'かれ' }, a = mockLoad();
       var f = function (id) { return a.filter(function (p) { return p.id === id; })[0]; };
       if (action === 'list') {
+        var trashed = a.filter(function (p) { return p.deleted && p.by === me; }).map(function (p) { return { id: p.id, name: p.name, area: p.area, ms: p.deleted }; }); a = a.filter(function (p) { return !p.deleted; });
         var evs = lsJson('fl.mock.ev'), seenMs = Number(lsGet('fl.mock.seen.' + me)) || 0;
         var items = evs.filter(function (e) { return e.who !== me; }).reverse().slice(0, 30).map(function (e) { return { ms: e.ms, who: e.who, type: e.type, placeId: e.placeId, name: e.name, seen: e.ms <= seenMs }; });
         a.forEach(function (p) { p.passMine = !!(p.pass && p.pass[me]); var mm = p.mem || {}, mine = mm[me] || '', th = mm[me === 'w' ? 'k' : 'w'] || ''; p.memory = { mine: mine, theirsWrote: !!th, theirs: mine ? th : '' }; });
-        return resolve({ ok: true, me: me, names: names, places: a, inbox: items, inboxNew: items.filter(function (x) { return !x.seen; }).length, push: { ready: true, key: 'AA', mine: lsGet('fl.mock.push.' + me) === '1' } });
+        return resolve({ ok: true, me: me, names: names, places: a, trash: trashed, inbox: items, inboxNew: items.filter(function (x) { return !x.seen; }).length, push: { ready: true, key: 'AA', mine: lsGet('fl.mock.push.' + me) === '1' } });
       }
       if (action === 'pushSave') { lsSet('fl.mock.push.' + me, '1'); return resolve({ ok: true, tested: true, push: { ready: true, key: 'AA', mine: true } }); }
       if (action === 'pushOff') { lsSet('fl.mock.push.' + me, '0'); return resolve({ ok: true, push: { ready: true, key: 'AA', mine: false } }); }
+      if (action === 'edit' || action === 'remove' || action === 'restore') {
+        var e1 = a.filter(function (x) { return x.id === d.id; })[0]; if (!e1) return resolve({ ok: false, error: 'not_found' });
+        if (e1.by !== me) return resolve({ ok: false, error: 'not_yours' });
+        if (action === 'edit') { if (d.name) e1.name = d.name; if (typeof d.area === 'string') e1.area = d.area; if (typeof d.memo === 'string') e1.memo = d.memo; }
+        if (action === 'remove') e1.deleted = Date.now();
+        if (action === 'restore') delete e1.deleted;
+        mockSave(a); return resolve({ ok: true, id: e1.id, place: e1 });
+      }
       if (action === 'setMemory') {
         var q = a.filter(function (x) { return x.id === d.id; })[0]; if (!q) return resolve({ ok: false, error: 'not_found' });
         if (q.tag !== 'went') return resolve({ ok: false, error: 'not_went' });
@@ -748,6 +759,59 @@ function showMe(pos) {
   else { var d = document.createElement('div'); d.className = 'me-dot'; meMarker = new maplibregl.Marker({ element: d }).setLngLat([pos.lng, pos.lat]).addTo(map); }
 }
 
+/* ---------- 直す・ごみ箱 ---------- */
+var MG = { p: null, busy: false };
+function openManage(p) {
+  MG.p = p; $('#mg-name').value = p.name; $('#mg-area').value = p.area || ''; $('#mg-memo').value = p.memo || '';
+  $('#mg-save').disabled = false; $('#mg-trash').disabled = false; $('#manage').hidden = false;
+}
+function closeManage() { $('#manage').hidden = true; MG.p = null; }
+function saveManage() {
+  var p = MG.p, name = $('#mg-name').value.trim(); if (!p || MG.busy) return;
+  if (!name) return toast('お店の名前を入れてね');
+  MG.busy = true; $('#mg-save').disabled = true; $('#mg-save').textContent = '保存中…';
+  call('edit', { id: p.id, name: name, area: $('#mg-area').value.trim(), memo: $('#mg-memo').value.trim() }).then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    replace(r.place); closeManage(); toast('直したよ');
+  }).catch(function (e) { toast(ng(e && e.message === 'not_yours' ? '追加した人だけが直せるよ' : '保存できなかったよ。もう一度ためしてね')); })
+    .then(function () { MG.busy = false; $('#mg-save').disabled = false; $('#mg-save').textContent = 'この内容で保存'; });
+}
+function trashManage() {
+  var p = MG.p; if (!p || MG.busy) return;
+  MG.busy = true; $('#mg-trash').disabled = true;
+  call('remove', { id: p.id }).then(function (r) {
+    if (!r.ok) throw new Error(r.error);
+    S.trash = [{ id: p.id, name: p.name, area: p.area, ms: Date.now() }].concat(S.trash || []);
+    S.places = S.places.filter(function (x) { return x.id !== p.id; });
+    lsSet('fl.cache', JSON.stringify({ places: S.places, me: S.me, names: S.names }));
+    closeManage(); if (S.sel === p.id) S.sel = null; renderAll(); toast('ごみ箱に入れたよ。きせかえの画面から戻せるよ');
+  }).catch(function (e) { toast(ng(e && e.message === 'not_yours' ? '追加した人だけが消せるよ' : 'うまくいかなかったよ')); $('#mg-trash').disabled = false; })
+    .then(function () { MG.busy = false; });
+}
+function openTrash() {
+  var ul = $('#trash-list'), items = S.trash || [];
+  ul.innerHTML = items.map(function (x) {
+    return '<li><div class="ib-item"><span class="ib-t"><b>' + esc(x.name) + '</b>' + (x.area ? '<br><small>' + esc(x.area) + '</small>' : '') + '</span><button type="button" class="btn" data-id="' + esc(x.id) + '">戻す</button></div></li>';
+  }).join('');
+  $('#trash-empty').hidden = items.length > 0; $('#trash').hidden = false;
+}
+function bindManage() {
+  $$('[data-close]', $('#manage')).forEach(function (b) { b.addEventListener('click', closeManage); });
+  $$('[data-close]', $('#trash')).forEach(function (b) { b.addEventListener('click', function () { $('#trash').hidden = true; }); });
+  $('#mg-save').addEventListener('click', saveManage);
+  $('#mg-trash').addEventListener('click', trashManage);
+  $('#btn-trash').addEventListener('click', function () { $('#btn-trash').textContent = 'ごみ箱を見る'; openTrash(); });
+  $('#trash-list').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id]'); if (!b || b.disabled) return; b.disabled = true; b.textContent = '戻してるよ…';
+    call('restore', { id: b.dataset.id }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      S.trash = (S.trash || []).filter(function (x) { return x.id !== r.place.id; });
+      S.places = S.places.concat([r.place]); lsSet('fl.cache', JSON.stringify({ places: S.places, me: S.me, names: S.names }));
+      renderAll(); openTrash(); toast('戻したよ');
+    }).catch(function () { b.disabled = false; b.textContent = '戻す'; toast(ng('戻せなかったよ')); });
+  });
+}
+
 /* ---------- 思い出ログ ---------- */
 var MEM = { p: null, busy: false };
 function openMemory(p) {
@@ -781,7 +845,7 @@ function bindMemory() {
 }
 
 /* ---------- お知らせ（アプリ内） ---------- */
-S.inbox = []; S.inboxNew = 0; S.push = { ready: false };
+S.inbox = []; S.inboxNew = 0; S.push = { ready: false }; S.trash = [];
 function renderBell() {
   var b = $('#bell-badge'); if (!b) return;
   b.hidden = !S.inboxNew; b.textContent = S.inboxNew > 9 ? '9+' : String(S.inboxNew);
@@ -1056,7 +1120,7 @@ function closeSettings(revert) {
 }
 function initSettings() {
   $('#btn-gear').addEventListener('click', openSettings);
-  bindInboxSwipe(); bindMemory();
+  bindInboxSwipe(); bindMemory(); bindManage();
   $('#settings-back').addEventListener('click', function () { closeSettings(true); });
   $('#theme-grid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return;

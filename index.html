@@ -14,16 +14,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=29">
-<link rel="stylesheet" href="css/base.css?v=29">
-<link rel="stylesheet" href="css/themes/std.css?v=29">
-<link rel="stylesheet" href="css/themes/retro.css?v=29">
-<link rel="stylesheet" href="css/themes/cherry.css?v=29">
-<link rel="stylesheet" href="css/themes/ribbon.css?v=29">
-<link rel="stylesheet" href="css/themes/puni.css?v=29">
-<link rel="stylesheet" href="css/themes/pop.css?v=29">
-<link rel="stylesheet" href="css/themes/cool.css?v=29">
-<link rel="stylesheet" href="css/swipe.css?v=29">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=30">
+<link rel="stylesheet" href="css/base.css?v=30">
+<link rel="stylesheet" href="css/themes/std.css?v=30">
+<link rel="stylesheet" href="css/themes/retro.css?v=30">
+<link rel="stylesheet" href="css/themes/cherry.css?v=30">
+<link rel="stylesheet" href="css/themes/ribbon.css?v=30">
+<link rel="stylesheet" href="css/themes/puni.css?v=30">
+<link rel="stylesheet" href="css/themes/pop.css?v=30">
+<link rel="stylesheet" href="css/themes/cool.css?v=30">
+<link rel="stylesheet" href="css/swipe.css?v=30">
 </head>
 <body>
 <div id="app" hidden>
@@ -140,7 +140,7 @@
     <h2>きせかえ</h2>
   </header>
   <div class="theme-grid" id="theme-grid"></div>
-  <div class="foot"><button type="button" class="btn primary" id="btn-theme-ok">このデザインにする</button></div>
+  <div class="foot"><button type="button" class="btn ghost" id="btn-trash">ごみ箱を見る</button><button type="button" class="btn primary" id="btn-theme-ok">このデザインにする</button></div>
 </div>
 
 <!-- 初回：合言葉がないとき -->
@@ -165,6 +165,33 @@
     </div>
     <ul id="inbox-list" class="inbox-list"></ul>
     <p id="inbox-empty" class="mini-note" hidden>まだおしらせはないよ</p>
+  </div>
+</div>
+
+<div id="manage" class="sheet" hidden>
+  <div class="sheet-back" data-close></div>
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2>お店を直す</h2>
+      <button type="button" class="x" data-close aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+    </div>
+    <label class="fld"><span>お店の名前</span><input id="mg-name" maxlength="80" autocomplete="off"></label>
+    <label class="fld"><span>エリア</span><input id="mg-area" maxlength="40" autocomplete="off"></label>
+    <label class="fld"><span>メモ</span><input id="mg-memo" maxlength="200" autocomplete="off"></label>
+    <button type="button" class="btn primary" id="mg-save">この内容で保存</button>
+    <button type="button" class="btn ghost" id="mg-trash">ごみ箱に入れる</button>
+  </div>
+</div>
+
+<div id="trash" class="sheet" hidden>
+  <div class="sheet-back" data-close></div>
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2>ごみ箱</h2>
+      <button type="button" class="x" data-close aria-label="閉じる"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+    </div>
+    <ul id="trash-list" class="inbox-list"></ul>
+    <p id="trash-empty" class="mini-note" hidden>ごみ箱は空だよ。入れてから30日は戻せるよ</p>
   </div>
 </div>
 
@@ -214,7 +241,7 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="burst" class="burst" aria-hidden="true"></div>
 
-<script src="vendor/maplibre-gl.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="vendor/maplibre-gl.js?v=30"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>
