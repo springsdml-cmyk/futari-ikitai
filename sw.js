@@ -1,5 +1,5 @@
 /* アプリの外側（画面の部品）だけをキャッシュする。データ(API)は毎回ネットから取る。 */
-var CACHE = 'futari-v35';
+var CACHE = 'futari-v36';
 var SHELL = ['./', 'index.html', 'css/base.css', 'css/themes/std.css', 'css/themes/retro.css', 'css/themes/cherry.css', 'css/themes/ribbon.css', 'css/swipe.css', 'css/themes/puni.css', 'css/themes/pop.css', 'css/themes/cool.css', 'app.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'vendor/maplibre-gl.css', 'vendor/maplibre-gl.js'];
 
 self.addEventListener('install', function (e) {
