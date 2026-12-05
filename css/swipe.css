@@ -140,3 +140,7 @@ fieldset.fld>span{display:block;margin-bottom:6px}
 .pc-btns .pc-close{color:var(--ink)}
 .sticky-foot{position:sticky;bottom:calc(-1 * (var(--s3) + env(safe-area-inset-bottom)));z-index:2;background:var(--bg);margin-top:8px;padding:10px 0 calc(var(--s3) + env(safe-area-inset-bottom))}
 .sticky-foot .err{margin:0 0 8px}
+
+#mg-map{height:200px;border:var(--line);border-radius:20px;overflow:hidden;margin-top:6px}
+#mg-place .mini-note{margin:6px 0 0}
+.sticky-foot .btn+.btn{margin-top:8px}

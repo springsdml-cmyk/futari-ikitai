@@ -14,16 +14,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/maplibre-gl.css?v=33">
-<link rel="stylesheet" href="css/base.css?v=33">
-<link rel="stylesheet" href="css/themes/std.css?v=33">
-<link rel="stylesheet" href="css/themes/retro.css?v=33">
-<link rel="stylesheet" href="css/themes/cherry.css?v=33">
-<link rel="stylesheet" href="css/themes/ribbon.css?v=33">
-<link rel="stylesheet" href="css/themes/puni.css?v=33">
-<link rel="stylesheet" href="css/themes/pop.css?v=33">
-<link rel="stylesheet" href="css/themes/cool.css?v=33">
-<link rel="stylesheet" href="css/swipe.css?v=33">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=34">
+<link rel="stylesheet" href="css/base.css?v=34">
+<link rel="stylesheet" href="css/themes/std.css?v=34">
+<link rel="stylesheet" href="css/themes/retro.css?v=34">
+<link rel="stylesheet" href="css/themes/cherry.css?v=34">
+<link rel="stylesheet" href="css/themes/ribbon.css?v=34">
+<link rel="stylesheet" href="css/themes/puni.css?v=34">
+<link rel="stylesheet" href="css/themes/pop.css?v=34">
+<link rel="stylesheet" href="css/themes/cool.css?v=34">
+<link rel="stylesheet" href="css/swipe.css?v=34">
 </head>
 <body>
 <div id="app" hidden>
@@ -202,8 +202,14 @@
     <label class="fld"><span>エリア</span><input id="mg-area" maxlength="40" autocomplete="off"></label>
     <label class="fld"><span>メモ</span><input id="mg-memo" maxlength="200" autocomplete="off"></label>
     <fieldset class="fld"><span>ジャンル</span><div class="pills genre-pills" id="mg-genre"></div></fieldset>
-    <button type="button" class="btn primary" id="mg-save">この内容で保存</button>
-    <button type="button" class="btn ghost" id="mg-trash">ごみ箱に入れる</button>
+    <div class="fld" id="mg-place"><span>ピンの場所</span>
+      <div id="mg-map" aria-label="ピンの場所"></div>
+      <p class="mini-note">ピンをドラッグするか、地図をタップして動かしてね</p>
+    </div>
+    <div class="sticky-foot">
+      <button type="button" class="btn primary" id="mg-save">この内容で保存</button>
+      <button type="button" class="btn ghost" id="mg-trash">ごみ箱に入れる</button>
+    </div>
   </div>
 </div>
 
@@ -294,7 +300,7 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="burst" class="burst" aria-hidden="true"></div>
 
-<script src="vendor/maplibre-gl.js?v=33"></script>
-<script src="app.js?v=33"></script>
+<script src="vendor/maplibre-gl.js?v=34"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>

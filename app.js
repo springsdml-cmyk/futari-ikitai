@@ -737,7 +737,7 @@ function mockCall(action, d) {
       if (action === 'edit' || action === 'remove' || action === 'restore') {
         var e1 = a.filter(function (x) { return x.id === d.id; })[0]; if (!e1) return resolve({ ok: false, error: 'not_found' });
         if (e1.by !== me) return resolve({ ok: false, error: 'not_yours' });
-        if (action === 'edit') { if (d.name) e1.name = d.name; if (typeof d.area === 'string') e1.area = d.area; if (typeof d.memo === 'string') e1.memo = d.memo; if (typeof d.genre === 'string') e1.genre = GENRES.indexOf(d.genre) >= 0 ? d.genre : ''; }
+        if (action === 'edit') { if (d.name) e1.name = d.name; if (typeof d.area === 'string') e1.area = d.area; if (typeof d.memo === 'string') e1.memo = d.memo; if (typeof d.genre === 'string') e1.genre = GENRES.indexOf(d.genre) >= 0 ? d.genre : ''; if (d.lat != null && d.lng != null) { e1.lat = d.lat; e1.lng = d.lng; } }
         if (action === 'remove') e1.deleted = Date.now();
         if (action === 'restore') delete e1.deleted;
         mockSave(a); return resolve({ ok: true, id: e1.id, place: e1 });
@@ -783,18 +783,37 @@ function showMe(pos) {
 }
 
 /* ---------- 直す・ごみ箱 ---------- */
-var MG = { p: null, busy: false, genre: '' };
+var MG = { p: null, busy: false, genre: '', lat: null, lng: null, map: null, marker: null };
 function renderMgGenre() { $('#mg-genre').innerHTML = genrePills(MG.genre, 'data-genre'); }
 function openManage(p) {
   MG.p = p; MG.genre = p.genre || ''; renderMgGenre(); $('#mg-name').value = p.name; $('#mg-area').value = p.area || ''; $('#mg-memo').value = p.memo || '';
   $('#mg-save').disabled = false; $('#mg-trash').disabled = false; $('#manage').hidden = false;
+  MG.lat = p.lat; MG.lng = p.lng;
+  var has = p.lat != null && p.lng != null && isFinite(p.lat) && isFinite(p.lng);
+  $('#mg-place').hidden = !has;
+  if (has) setTimeout(function () { showMgMap(p.lat, p.lng); }, 60);
 }
+function showMgMap(lat, lng) {
+  if (!MG.map) {
+    MG.map = new maplibregl.Map({ container: 'mg-map', style: STYLE_URL, center: [lng, lat], zoom: 16, attributionControl: false, dragRotate: false });
+    MG.map.touchZoomRotate.disableRotation();
+    setupFallback(MG.map);
+    MG.map.on('click', function (e) { moveMg(e.lngLat.lat, e.lngLat.lng); });
+    var el = document.createElement('div'); el.className = 'mk'; el.innerHTML = pinHtml({ tag: 'want', mutual: false }, true, 0, true);
+    MG.marker = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, 3], draggable: true }).setLngLat([lng, lat]).addTo(MG.map);
+    MG.marker.on('dragend', function () { var ll = MG.marker.getLngLat(); MG.lat = ll.lat; MG.lng = ll.lng; });
+  }
+  MG.map.resize(); MG.map.jumpTo({ center: [lng, lat], zoom: 16 }); MG.marker.setLngLat([lng, lat]);
+}
+function moveMg(lat, lng) { MG.marker.setLngLat([lng, lat]); MG.lat = lat; MG.lng = lng; }
 function closeManage() { $('#manage').hidden = true; MG.p = null; }
 function saveManage() {
   var p = MG.p, name = $('#mg-name').value.trim(); if (!p || MG.busy) return;
   if (!name) return toast('お店の名前を入れてね');
   MG.busy = true; $('#mg-save').disabled = true; $('#mg-save').textContent = '保存中…';
-  call('edit', { id: p.id, name: name, area: $('#mg-area').value.trim(), memo: $('#mg-memo').value.trim(), genre: MG.genre }).then(function (r) {
+  var body = { id: p.id, name: name, area: $('#mg-area').value.trim(), memo: $('#mg-memo').value.trim(), genre: MG.genre };
+  if (MG.lat != null && (MG.lat !== p.lat || MG.lng !== p.lng)) { body.lat = MG.lat; body.lng = MG.lng; body.address = ''; }
+  call('edit', body).then(function (r) {
     if (!r.ok) throw new Error(r.error);
     replace(r.place); closeManage(); toast('直したよ');
   }).catch(function (e) { toast(ng(e && e.message === 'not_yours' ? '追加した人だけが直せるよ' : '保存できなかったよ。もう一度ためしてね')); })
@@ -1102,7 +1121,7 @@ function applyTheme(key) {
   document.documentElement.setAttribute('data-theme', key);
   var tc = { std: '#FFF0F3', retro: '#FFF4F1', cherry: '#FFF8F0', ribbon: '#FFF6F3', puni: '#EEF0FD', pop: '#3FD0D4', cool: '#DCEBFA' }[key];
   var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', tc);
-  [typeof map !== 'undefined' ? map : null, A && A.mini].forEach(function (mm) { if (mm) { try { applyCute(mm); } catch (e) {} } });
+  [typeof map !== 'undefined' ? map : null, A && A.mini, MG && MG.map].forEach(function (mm) { if (mm) { try { applyCute(mm); } catch (e) {} } });
   if (typeof renderAll === 'function' && S.token) { try { renderTop(); renderPins(); renderCard(); } catch (e) {} }
   shapeFrame();
 }
