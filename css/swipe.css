@@ -175,3 +175,15 @@ fieldset.fld>span{display:block;margin-bottom:6px}
   #filters::before,#filterbar .chip.tool::before,#filterbar .chip.tool::after,.card{transition-duration:1ms}
   .card{animation:none}
 }
+
+/* v40: ステータスはタグ（色つきのかたまり）、ジャンル・エリアは文字で分ける／スイッチの縦位置を中央に */
+.card p.m{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.card p.m .gm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.card p.m .tagchip{flex:none;display:inline-flex;align-items:center;margin:0;padding:1px 10px;border:2px solid var(--ink);border-radius:999px;font-size:12px;line-height:1.5;font-weight:900;color:var(--ink)}
+.card p.m .tagchip::after{content:none}
+.card p.m .tagchip[data-tag=want]{background:var(--want)!important}
+.card p.m .tagchip[data-tag=went]{background:var(--went)!important}
+.card p.m .tagchip[data-tag=again]{background:var(--again)!important}
+#filterbar{padding:4px 2px 8px}
+#filterbar .chip.tool{display:inline-flex;align-items:center;line-height:1}
+.gsel{line-height:1.2}

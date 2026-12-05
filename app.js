@@ -454,7 +454,7 @@ function renderList() {
     var t = TAGS[p.tag];
     return '<li><button type="button" class="card' + (S.firstListRender ? '' : ' still') + '" data-tag="' + p.tag + '" style="--i:' + Math.min(i, 8) + '" data-id="' + esc(p.id) + '" data-title="' + esc(t.label) + '">' +
       '<span class="pc-ico" data-tag="' + p.tag + '" style="background:' + t.fill + '">' + tagIcon(p.tag) + '</span>' +
-      '<span class="info"><h3>' + esc(p.name) + '</h3><p class="m"><span class="tagchip">' + t.label + '</span>' + esc([p.genre, p.area].filter(Boolean).join(' ・ ')) + '</p></span>' +
+      '<span class="info"><h3>' + esc(p.name) + '</h3><p class="m"><span class="tagchip" data-tag="' + p.tag + '">' + t.label + '</span><span class="gm">' + esc([p.genre, p.area].filter(Boolean).join(' ・ ')) + '</span></p></span>' +
       (S.near && S.pos ? '<span class="dist">' + fmtDist(p._d) + '</span>' : '') +
       (p.mutual ? '<span aria-label="両想い">' + heartSvg(true, 24) + '</span>' : '') +
       '</button></li>';
