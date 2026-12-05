@@ -70,3 +70,5 @@ html[data-theme=retro] #app .card[data-tag=again]::before, html[data-theme=retro
 /* v35: 長い店名がタイトルバーの黄色い顔・鉛筆・×の下に入らないよう、右をあける */
 html[data-theme=retro] #app .place-card::before{padding-right:112px}
 html[data-theme=retro] #app .place-card:has(.pc-edit)::before{padding-right:160px}
+/* v37: リストのカードに押せない×を出さない */
+html[data-theme=retro] #app .card::after{display:none}
