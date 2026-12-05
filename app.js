@@ -320,11 +320,6 @@ function byId(id) { return S.places.filter(function (p) { return p.id === id; })
 /* ---------- header / counts ---------- */
 function renderTop() {
   $('#who').innerHTML = avatar(S.me) + '<span>' + esc(S.names[S.me]) + '</span>';
-  var c = { want: 0, went: 0, again: 0 };
-  S.places.forEach(function (p) { if (c[p.tag] != null) c[p.tag]++; });
-  $('#counts').innerHTML = Object.keys(TAGS).map(function (k) {
-    return '<span class="count" aria-label="' + TAGS[k].label + ' ' + c[k] + '件"><i class="dot" style="background:' + TAGS[k].pin + '"></i><span class="cico">' + tagIcon(k, 13) + '</span>' + c[k] + '</span>';
-  }).join('');
 }
 
 /* ---------- place card ---------- */
@@ -423,18 +418,22 @@ function renderGenreFilter() {
   var have = {}; S.places.forEach(function (p) { if (p.genre) have[p.genre] = 1; });
   if (S.genre && !have[S.genre]) S.genre = '';
   var list = GENRES.filter(function (g) { return have[g]; });
-  $('#genrebar').hidden = !list.length;
-  $('#genre-filters').innerHTML = ['']. concat(list).map(function (g) {
-    return '<button type="button" class="chip genre' + (S.genre === g ? ' on' : '') + '" data-g="' + esc(g) + '" aria-pressed="' + (S.genre === g) + '">' + (g || 'ジャンルぜんぶ') + '</button>';
+  var sel = $('#genre-sel'); sel.hidden = !list.length;
+  sel.innerHTML = ['']. concat(list).map(function (g) {
+    return '<option value="' + esc(g) + '"' + (S.genre === g ? ' selected' : '') + '>' + (g || 'ジャンル：ぜんぶ') + '</option>';
   }).join('');
+  sel.value = S.genre;
   var now = $('#genre-now'); now.hidden = !S.genre; now.textContent = S.genre ? S.genre + ' だけ表示中 ×' : '';
 }
 function renderFilters() {
   renderGenreFilter();
+  var cnt = { all: S.places.length, want: 0, went: 0, again: 0 };
+  S.places.forEach(function (p) { if (cnt[p.tag] != null) cnt[p.tag]++; });
   var items = [['all', 'ぜんぶ']].concat(Object.keys(TAGS).map(function (k) { return [k, TAGS[k].label]; }));
   $('#filters').innerHTML = items.map(function (it) {
-    return '<button type="button" class="chip' + (S.filter === it[0] ? ' on' : '') + '" role="tab" aria-selected="' + (S.filter === it[0]) + '" data-f="' + it[0] + '">' + it[1] + '</button>';
+    return '<button type="button" class="chip' + (S.filter === it[0] ? ' on' : '') + '" role="tab" aria-selected="' + (S.filter === it[0]) + '" aria-label="' + it[1] + ' ' + cnt[it[0]] + '件" data-f="' + it[0] + '"><span class="n">' + cnt[it[0]] + '</span><span class="l">' + it[1] + '</span></button>';
   }).join('');
+  $('#filters').style.setProperty('--idx', Math.max(0, items.map(function (it) { return it[0]; }).indexOf(S.filter)));
   $('#sort-near').classList.toggle('on', S.near);
   $('#sort-near').setAttribute('aria-pressed', S.near);
   $('#only-mutual').setAttribute('aria-pressed', S.onlyMutual);
@@ -484,16 +483,15 @@ function bind() {
   $$('.tab').forEach(function (t) { t.addEventListener('click', function () { showView(t.dataset.view); }); });
   $('#fab-map').addEventListener('click', openSheet);
   $('#fab-list').addEventListener('click', openSheet);
-  $('#genre-filters').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-g]'); if (!b) return;
-    S.genre = b.dataset.g; S.firstListRender = false; renderPins(); renderList();
+  $('#genre-sel').addEventListener('change', function (e) {
+    S.genre = e.target.value; S.firstListRender = true; renderPins(); renderList();
   });
   $('#genre-now').addEventListener('click', function () { S.genre = ''; renderPins(); renderList(); });
   $('#filters').addEventListener('click', function (e) {
     var b = e.target.closest('[data-f]'); if (!b) return;
-    S.filter = b.dataset.f; S.firstListRender = false; renderList();
+    S.filter = b.dataset.f; S.firstListRender = true; renderList();
   });
-  $('#only-mutual').addEventListener('click', function () { S.onlyMutual = !S.onlyMutual; S.firstListRender = false; renderList(); });
+  $('#only-mutual').addEventListener('click', function () { S.onlyMutual = !S.onlyMutual; S.firstListRender = true; renderList(); });
   $('#sort-near').addEventListener('click', function () {
     if (S.near) { S.near = false; renderList(); return; }
     if (!navigator.geolocation) return toast('この端末では現在地が使えないよ');
