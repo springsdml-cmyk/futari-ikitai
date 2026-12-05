@@ -187,3 +187,9 @@ fieldset.fld>span{display:block;margin-bottom:6px}
 #filterbar{padding:4px 2px 8px}
 #filterbar .chip.tool{display:inline-flex;align-items:center;line-height:1}
 .gsel{line-height:1.2}
+
+/* v41: スイッチを横並びの部品として作り直す（つまみはつまみの枠の中で必ず中央） */
+#filterbar .chip.tool,#filterbar .chip.tool.on,#filterbar .chip.tool[aria-pressed=true]{display:inline-flex;align-items:center;gap:6px;padding:0;height:44px;min-height:44px;line-height:1}
+#filterbar .chip.tool::before{position:static;flex:none;margin:0;width:38px;height:24px;background:radial-gradient(circle,var(--ink) 0 5.5px,transparent 6.5px) no-repeat 1px 50% / 20px 20px,var(--white);transition:background-color 160ms,background-position 180ms cubic-bezier(.23,1,.32,1)}
+#filterbar .chip.tool[aria-pressed=true]::before{background:radial-gradient(circle,var(--ink) 0 5.5px,transparent 6.5px) no-repeat 13px 50% / 20px 20px,var(--accent)}
+#filterbar .chip.tool::after{content:none}
